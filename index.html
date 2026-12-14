@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spends">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Spends</title>
+<meta name="claude:search" content="A personal expense and investment tracker app for a phone. Log daily spending by category (travel, food, outings, misc with shopping, bills, trips and more) and investments in stocks, mutual funds or PMS, then browse day by day or month by month with category breakdowns and trip summaries. Warm off-white design with an orange add button, like a simple budgeting or money-diary app.">
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1c1c1e; --muted:#7a7770; --line:#e7e3da;
+  --accent:#e0592a; --accent-ink:#fff; --danger:#d23b3b; --chip:#efebe3; --inv:#14a38b;
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121314; --card:#1d1e20; --ink:#f2f1ee; --muted:#9a978f; --line:#2c2d30;
+         --accent:#ff7a45; --chip:#2a2b2e; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 96px);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;max-width:560px;margin:0 auto}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;flex:1}
+.seg button{flex:1;padding:9px 0;border-radius:9px;font-weight:600;font-size:15px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.small{margin:14px auto 0;max-width:220px}
+.seg.small button{padding:6px 0;font-size:14px}
+.icon-btn{width:40px;height:40px;border-radius:12px;font-size:24px;line-height:1;color:var(--muted);flex:none}
+.icon-btn:disabled{opacity:.25}
+.gear{font-size:20px}
+.mnav{display:flex;align-items:center;margin-top:10px}
+.month{flex:1;text-align:center;font-weight:600;font-size:17px}
+.back{color:var(--accent);font-weight:600;font-size:14px;padding:8px 4px 0}
+
+main{padding:0 16px;max-width:560px;margin:0 auto}
+.hero{padding:12px 4px 14px}
+.label{color:var(--muted);font-size:14px}
+.big{font-size:44px;font-weight:700;letter-spacing:-1px;margin:2px 0 0;font-variant-numeric:tabular-nums}
+
+.quick-row{display:flex;gap:8px;margin-bottom:12px}
+.quick{flex:1;padding:13px 6px;border-radius:14px;background:var(--chip);font-weight:600;font-size:15px}
+.quick:active{transform:scale(.98)}
+.nudge{background:var(--card);border:1px dashed var(--accent);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.nudge button{color:var(--accent);font-weight:600;padding:0}
+
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.sec-h{margin:4px 4px 8px}
+.bk{margin-bottom:16px}
+.bk:last-child{margin-bottom:0}
+.bk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bk-name{font-weight:600}
+.bk-amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.bk-pct{color:var(--muted);font-size:13px;font-weight:400;margin-left:6px}
+.bar{height:8px;border-radius:6px;background:var(--chip);margin:6px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.sl{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px;padding:2px 0 2px 4px}
+.sl span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:22px 0;font-size:15px}
+
+.rows{background:var(--card);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left}
+.row + .row{border-top:1px solid var(--line)}
+.row:active{background:var(--chip)}
+.em{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none}
+.row-main{flex:1}
+.row-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-note{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv .row-amt{color:var(--inv)}
+.chev{color:var(--muted);font-size:20px;margin-left:2px}
+.day-h{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding:0 4px 6px}
+
+.trip{display:block;width:100%;text-align:left;background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.trip-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.trip-name{font-weight:700;font-size:17px}
+.trip-dates{color:var(--muted);font-size:13px;margin:2px 0 8px}
+
+.fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:62px;height:62px;
+  border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:34px;font-weight:300;
+  box-shadow:0 8px 24px rgba(224,89,42,.35);z-index:5}
+.fab:active{transform:scale(.94)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:var(--bg);
+  border-radius:22px 22px 0 0;padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);
+  transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;z-index:11;
+  max-width:560px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheet-head h3{margin:0;font-size:18px}
+.text-btn{color:var(--accent);font-weight:600;padding:8px 0}
+
+.amount-wrap{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 0 14px}
+.amount-wrap span{font-size:34px;color:var(--muted);font-weight:600}
+#amt{font-size:46px;font-weight:700;border:0;background:none;color:var(--ink);width:7ch;text-align:left;
+  outline:none;font-variant-numeric:tabular-nums;padding:0}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.cat-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cat{background:var(--card);border-radius:14px;padding:10px 2px;text-align:center;font-size:13px;font-weight:600;border:2px solid transparent}
+.cat .e{font-size:24px;display:block;margin-bottom:2px}
+.cat.sel{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips:empty{display:none}
+.chip{background:var(--chip);border-radius:20px;padding:8px 13px;font-size:14px;font-weight:500;border:2px solid transparent}
+.chip.sel{border-color:var(--accent);background:var(--card)}
+.chip.add{color:var(--accent);font-weight:600}
+.mini-h{font-size:13px;color:var(--muted);font-weight:600;margin:4px 2px 8px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:14px;
+  padding:10px 14px;margin-bottom:10px;color:var(--muted)}
+.field input{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;text-align:right;outline:none;flex:1}
+.note{width:100%;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:0;border-radius:14px;
+  padding:13px 14px;margin-bottom:10px;outline:none}
+.primary{width:100%;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:15px;font-weight:700;font-size:17px;margin-top:4px}
+.primary:active{opacity:.85}
+.danger{width:100%;color:var(--danger);padding:14px;font-weight:600;margin-top:6px}
+.set-group{background:var(--card);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.set-group .field{margin:0;border-radius:0}
+.set-group .field + .field{border-top:1px solid var(--line)}
+.set-btn{display:block;width:100%;text-align:left;padding:14px;font-weight:500}
+.set-btn + .set-btn,.field + .set-btn{border-top:1px solid var(--line)}
+.set-btn.acc{color:var(--accent);font-weight:600}
+.set-btn:active{background:var(--chip)}
+.fine{color:var(--muted);font-size:13px;padding:0 4px 12px;margin:0}
+
+.dlg{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(0,0,0,.4);padding:24px}
+.dlg.on{display:grid}
+.dlg-box{background:var(--card);border-radius:18px;padding:20px;max-width:320px;width:100%;text-align:center}
+.dlg-box p{margin:0 0 16px;font-weight:600}
+.dlg-btns{display:flex;gap:10px}.dlg-btns button{flex:1;padding:12px;border-radius:12px;font-weight:600;background:var(--chip)}
+.dlg-btns .go{background:var(--accent);color:var(--accent-ink)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:14px;font-weight:600;
+  opacity:0;transition:.2s;pointer-events:none;z-index:40;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="seg" role="tablist">
+    <button data-tab="exp" role="tab">Expenses</button>
+    <button data-tab="inv" role="tab">Investments</button>
+  </div>
+  <button id="openSettings" class="icon-btn gear" aria-label="Settings">⚙︎</button>
+</header>
+
+<main>
+  <div id="viewSeg" class="seg small">
+    <button data-view="day">Today</button>
+    <button data-view="month">Monthly</button>
+  </div>
+
+  <button id="backMonth" class="back hidden"></button>
+  <div id="dayNav" class="mnav">
+    <button id="prevD" class="icon-btn" aria-label="Previous day">‹</button>
+    <div id="dayLabel" class="month"></div>
+    <button id="nextD" class="icon-btn" aria-label="Next day">›</button>
+  </div>
+  <div id="monthNav" class="mnav">
+    <button id="prevM" class="icon-btn" aria-label="Previous month">‹</button>
+    <div id="monthLabel" class="month"></div>
+    <button id="nextM" class="icon-btn" aria-label="Next month">›</button>
+  </div>
+
+  <section class="hero">
+    <div id="heroLabel" class="label"></div>
+    <div id="heroTotal" class="big">₹0</div>
+  </section>
+
+  <div id="backupNudge" class="nudge hidden">It's been a while since your last backup. <button id="nudgeBackup">Back up now</button></div>
+  <div id="quick" class="quick-row hidden"></div>
+  <div id="content"></div>
+</main>
+
+<button id="fab" class="fab" aria-label="Add">+</button>
+<div id="scrim" class="scrim"></div>
+
+<!-- Add / edit -->
+<div id="sheet" class="sheet" role="dialog" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="sheetTitle">Add expense</h3><button class="text-btn" data-close>Cancel</button></div>
+  <div class="amount-wrap"><span>₹</span><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done"></div>
+
+  <div id="expBox">
+    <div id="catGrid" class="cat-grid four"></div>
+    <div id="subRow" class="chips"></div>
+    <div id="tripBox" class="hidden">
+      <div class="mini-h">Which trip?</div>
+      <div id="tripChips" class="chips"></div>
+      <div id="newTripForm" class="hidden">
+        <input id="tripName" class="note" placeholder="Where to?" maxlength="40" autocomplete="off">
+        <label class="field">From<input id="tripFrom" type="date"></label>
+        <label class="field">To<input id="tripTo" type="date"></label>
+      </div>
+      <div class="mini-h">What for?</div>
+      <div id="tsubChips" class="chips"></div>
+    </div>
+  </div>
+
+  <div id="invBox">
+    <div id="typeGrid" class="cat-grid"></div>
+    <div id="nameBox" class="hidden">
+      <input id="iname" class="note" list="inameList" maxlength="50" autocomplete="off">
+      <datalist id="inameList"></datalist>
+    </div>
+    <div id="pmsBox" class="hidden">
+      <div id="pmsChips" class="chips"></div>
+      <input id="pmsNew" class="note hidden" placeholder="Name this PMS" maxlength="40" autocomplete="off">
+    </div>
+  </div>
+
+  <label class="field">Date<input id="date" type="date"></label>
+  <input id="note" class="note" maxlength="80" autocomplete="off">
+  <button id="save" class="primary">Save</button>
+  <button id="del" class="danger hidden">Delete entry</button>
+</div>
+
+<!-- Trip edit -->
+<div id="tripSheet" class="sheet" role="dialog" aria-labelledby="tripTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="tripTitle">Trip</h3><button class="text-btn" data-close>Cancel</button></div>
+  <input id="etName" class="note" placeholder="Where to?" maxlength="40" autocomplete="off">
+  <label class="field">From<input id="etFrom" type="date"></label>
+  <label class="field">To<input id="etTo" type="date"></label>
+  <div id="etList"></div>
+  <button id="etSave" class="primary">Save trip</button>
+  <button id="etDel" class="danger">Delete trip</button>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="sheet" role="dialog" aria-labelledby="setTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="setTitle">Settings</h3><button class="text-btn" data-close>Done</button></div>
+
+  <h2 class="sec-h">Usual fares</h2>
+  <div class="set-group" id="fareList"></div>
+  <p class="fine">Set a fare and a one-tap button for it appears on Today.</p>
+
+  <div class="set-group">
+    <button id="exportJson" class="set-btn">Back up data</button>
+    <button id="importJson" class="set-btn">Restore from backup</button>
+    <button id="exportCsv" class="set-btn">Export as spreadsheet (CSV)</button>
+  </div>
+  <p class="fine" id="backupInfo"></p>
+  <p class="fine">Everything you enter stays on this phone, inside this app. Back up monthly and save the file to iCloud Drive. Restore only adds what's missing, so it never duplicates.</p>
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+</div>
+
+<div id="dlg" class="dlg"><div class="dlg-box"><p id="dlgMsg"></p><div class="dlg-btns"><button id="dlgNo">Cancel</button><button id="dlgYes" class="go">OK</button></div></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+{
+'use strict';
+const KEY = 'spends.v1';
+
+/* ---------- categories ---------- */
+const MISC_SUBS = [
+  { n:'Shopping', e:'🛍️' }, { n:'Bills & subscriptions', e:'💳' }, { n:'Personal care', e:'🧴' },
+  { n:'Household', e:'🏠' }, { n:'Trips', e:'✈️' }, { n:'Health & fitness', e:'🏋️' },
+  { n:'Gifts', e:'🎁' }, { n:'Other', e:'📝' },
+];
+const CATS = [
+  { id:'travel',  name:'Travel',  e:'🚇', color:'#3b82f6', subs:[{ n:'Auto' }, { n:'Metro' }, { n:'Local' }] },
+  { id:'food',    name:'Food',    e:'🍕', color:'#f59e0b', subs:[] },
+  { id:'outings', name:'Outings', e:'🪩', color:'#ec4899', subs:[{ n:'Food' }, { n:'Fun & activities' }, { n:'Concerts & events' }] },
+  { id:'misc',    name:'Misc',    e:'🧾', color:'#8b5cf6', subs:MISC_SUBS },
+];
+const TRIP_SUBS = [ { n:'Travel', e:'✈️' }, { n:'Stay', e:'🏨' }, { n:'Food', e:'🍽️' }, { n:'Shopping', e:'🛍️' }, { n:'Activities', e:'🏄' } ];
+const INV_TYPES = [
+  { id:'stocks', n:'Stocks',       e:'📈', color:'#14a38b', ph:'Which stock?' },
+  { id:'mf',     n:'Mutual funds', e:'🏦', color:'#3b82f6', ph:'Which fund?' },
+  { id:'pms',    n:'PMS',          e:'🧑‍💼', color:'#a855f7' },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const MISC = Object.fromEntries(MISC_SUBS.map(s => [s.n, s]));
+const TSUB = Object.fromEntries(TRIP_SUBS.map(s => [s.n, s]));
+const ITYPE = Object.fromEntries(INV_TYPES.map(t => [t.id, t]));
+const $ = s => document.querySelector(s);
+const isInv = e => e.cat === 'invest';
+
+/* ---------- storage (on this phone only) ---------- */
+function load(){
+  const d = { entries:[], trips:[], pms:[], settings:{ fares:{}, lastBackup:null } };
+  let r = null;
+  try{ r = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if (r && Array.isArray(r.entries)){
+    d.entries = r.entries;
+    if (Array.isArray(r.trips)) d.trips = r.trips;
+    if (Array.isArray(r.pms)) d.pms = r.pms;
+    Object.assign(d.settings, r.settings || {});
+    if (!d.settings.fares || typeof d.settings.fares !== 'object') d.settings.fares = {};
+  }
+  for (const e of d.entries){                       // older versions
+    if (e.cat === 'household'){ e.cat = 'misc'; e.sub = 'Household'; }
+    if (e.cat === 'travel' && e.sub === 'Commute') e.sub = null;
+  }
+  return d;
+}
+let db = load();
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('Could not save on this phone'); } }
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+
+/* ---------- helpers ---------- */
+const nf = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', minimumFractionDigits:0, maximumFractionDigits:2 });
+const money = n => nf.format(Math.round(n*100)/100);
+const pad = n => String(n).padStart(2,'0');
+const isoDay = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => isoDay(new Date());
+const toDate = s => new Date(s+'T00:00');
+const addDays = (s,n) => { const d = toDate(s); d.setDate(d.getDate()+n); return isoDay(d); };
+const ymKey = (y,m) => y+'-'+pad(m+1);
+const monthStart = s => s.slice(0,8)+'01';
+const monthEnd = s => { const d = toDate(s); return isoDay(new Date(d.getFullYear(), d.getMonth()+1, 0)); };
+const fmtDay = s => toDate(s).toLocaleDateString('en-IN',{ weekday:'short', day:'numeric', month:'short' });
+const fmtShort = s => toDate(s).toLocaleDateString('en-IN',{ day:'numeric', month:'short' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const parseAmt = v => { const n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isFinite(n) ? Math.round(n*100)/100 : NaN; };
+const sum = l => l.reduce((s,e) => s+e.amt, 0);
+const sortDesc = (a,b) => b.date.localeCompare(a.date) || (b.ts||0)-(a.ts||0);
+const tripById = id => db.trips.find(t => t.id === id);
+const pmsById = id => db.pms.find(p => p.id === id);
+function tripDates(t){
+  const days = Math.round((toDate(t.end) - toDate(t.start))/864e5) + 1;
+  return `${fmtShort(t.start)} – ${fmtShort(t.end)} · ${days} day${days>1?'s':''}`;
+}
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
+function ask(msg, yes){
+  return new Promise(res => {
+    $('#dlgMsg').textContent = msg; $('#dlgYes').textContent = yes || 'OK'; $('#dlg').classList.add('on');
+    const done = v => { $('#dlg').classList.remove('on'); $('#dlgYes').onclick = $('#dlgNo').onclick = null; res(v); };
+    $('#dlgYes').onclick = () => done(true); $('#dlgNo').onclick = () => done(false);
+  });
+}
+
+/* ---------- view state ---------- */
+let tab = 'exp', view = 'day', selDay = today(), fromMonth = false;
+const n0 = new Date(); let cur = { y:n0.getFullYear(), m:n0.getMonth() };
+const isCurrentMonth = () => { const n = new Date(); return cur.y === n.getFullYear() && cur.m === n.getMonth(); };
+const curKey = () => ymKey(cur.y, cur.m);
+const curName = () => new Date(cur.y,cur.m,1).toLocaleDateString('en-IN',{ month:'long' });
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); scrollTo(0,0); });
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  if (b.dataset.view === 'day'){ view = 'day'; selDay = today(); fromMonth = false; }
+  else view = 'month';
+  render(); scrollTo(0,0);
+});
+$('#prevM').onclick = () => { cur.m--; if (cur.m < 0){ cur.m = 11; cur.y--; } render(); };
+$('#nextM').onclick = () => { if (isCurrentMonth()) return; cur.m++; if (cur.m > 11){ cur.m = 0; cur.y++; } render(); };
+const dayMax = () => { const e = monthEnd(selDay), t = today(); return e < t ? e : t; };
+$('#prevD').onclick = () => { if (selDay > monthStart(selDay)){ selDay = addDays(selDay,-1); render(); } };
+$('#nextD').onclick = () => { if (selDay < dayMax()){ selDay = addDays(selDay,1); render(); } };
+$('#backMonth').onclick = () => { view = 'month'; fromMonth = false; render(); };
+
+/* ---------- entry display ---------- */
+function look(e){
+  if (isInv(e)){
+    const t = ITYPE[e.itype];
+    const name = e.itype === 'pms' ? (pmsById(e.pms) || {}).name : e.iname;
+    return { e: t ? t.e : '📈', color: t ? t.color : '#14a38b', title: name || (t ? t.n : 'Investment'), sub: name && t ? t.n : '' };
+  }
+  const c = CAT[e.cat] || CAT.misc;
+  if (c.id === 'misc'){
+    if (e.sub === 'Trips'){
+      const tr = tripById(e.trip), ts = TSUB[e.tsub];
+      return { e: ts ? ts.e : '✈️', color:c.color, title: (tr ? tr.name : 'Trip') + (e.tsub ? ' · '+e.tsub : ''), sub: e.note };
+    }
+    if (e.sub === 'Other') return { e:'📝', color:c.color, title: e.note || 'Other', sub:'Other' };
+    const s = MISC[e.sub];
+    return { e: s ? s.e : c.e, color:c.color, title: e.sub || 'Misc', sub: e.note };
+  }
+  return { e:c.e, color:c.color, title: e.sub && c.subs.length > 1 ? `${c.name} · ${e.sub}` : c.name, sub: e.note };
+}
+function rowsHTML(list){
+  return '<div class="rows">' + list.map(e => {
+    const l = look(e);
+    return `<button class="row ${isInv(e)?'inv':''}" data-id="${esc(e.id)}">
+      <span class="em" style="background:${l.color}22">${l.e}</span>
+      <span class="row-main"><div class="row-title">${esc(l.title)}</div>${l.sub ? `<div class="row-note">${esc(l.sub)}</div>` : ''}</span>
+      <span class="row-amt">${money(e.amt)}</span></button>`;
+  }).join('') + '</div>';
+}
+function groupByDay(list){
+  const g = {}; for (const e of list) (g[e.date] = g[e.date] || []).push(e); return g;
+}
+function subLines(pairs){
+  return pairs.sort((a,b) => b[1]-a[1]).map(([k,v]) => `<div class="sl"><span>${esc(k)}</span><span>${money(v)}</span></div>`).join('');
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (view === 'day' && !fromMonth ? 'day' : 'month')));
+  const exp = tab === 'exp', dayView = exp && view === 'day';
+  $('#viewSeg').classList.toggle('hidden', !exp);
+  $('#dayNav').classList.toggle('hidden', !dayView);
+  $('#monthNav').classList.toggle('hidden', dayView);
+  $('#backMonth').classList.toggle('hidden', !(dayView && fromMonth));
+  $('#monthLabel').textContent = new Date(cur.y,cur.m,1).toLocaleDateString('en-IN',{ month:'long', year:'numeric' });
+  $('#nextM').disabled = isCurrentMonth();
+  $('#fab').setAttribute('aria-label', exp ? 'Add expense' : 'Add investment');
+
+  if (!exp) renderInv(); else if (dayView) renderDay(); else renderMonth();
+
+  const lb = db.settings.lastBackup ? new Date(db.settings.lastBackup) : null;
+  const first = db.entries.reduce((m,e) => Math.min(m, e.ts || Date.now()), Date.now());
+  const since = lb ? lb.getTime() : first;
+  $('#backupNudge').classList.toggle('hidden', !(db.entries.length && Date.now() - since > 30*864e5));
+}
+
+function renderDay(){
+  const t = today();
+  $('#dayLabel').textContent = selDay === t ? 'Today' : selDay === addDays(t,-1) ? 'Yesterday' : fmtDay(selDay);
+  $('#prevD').disabled = selDay <= monthStart(selDay);
+  $('#nextD').disabled = selDay >= dayMax();
+  $('#backMonth').textContent = '‹ All of ' + toDate(selDay).toLocaleDateString('en-IN',{ month:'long' });
+  const list = db.entries.filter(e => !isInv(e) && e.date === selDay).sort(sortDesc);
+  $('#heroLabel').textContent = selDay === t ? 'Spent today' : selDay === addDays(t,-1) ? 'Spent yesterday' : 'Spent on ' + fmtDay(selDay);
+  $('#heroTotal').textContent = money(sum(list));
+  const fares = CAT.travel.subs.map(s => s.n).filter(n => db.settings.fares[n] > 0);
+  $('#quick').innerHTML = fares.map(n => `<button class="quick" data-quick="${n}">＋ ${n} ${money(db.settings.fares[n])}</button>`).join('');
+  $('#quick').classList.toggle('hidden', !(selDay === t && fares.length));
+  $('#content').innerHTML = list.length ? rowsHTML(list)
+    : `<div class="empty">${selDay === t ? 'Nothing spent today. Tap + to add.' : 'Nothing spent this day.'}</div>`;
+}
+
+function renderMonth(){
+  $('#quick').classList.add('hidden');
+  const key = curKey();
+  const list = db.entries.filter(e => !isInv(e) && e.date.startsWith(key)).sort(sortDesc);
+  const total = sum(list);
+  $('#heroLabel').textContent = 'Spent in ' + curName();
+  $('#heroTotal').textContent = money(total);
+  if (!list.length){ $('#content').innerHTML = '<div class="empty">Nothing logged this month.</div>'; return; }
+
+  // category breakdown
+  let h = '<section class="card"><h2>By category</h2>';
+  for (const c of CATS){
+    const ce = list.filter(e => e.cat === c.id); if (!ce.length) continue;
+    const ct = sum(ce), pct = Math.round(ct/total*100);
+    let subs = '';
+    if (c.subs.length > 1){
+      const m = {};
+      for (const e of ce){
+        const k = c.id === 'misc' ? (e.sub ? `${(MISC[e.sub]||{}).e||''} ${e.sub}` : 'Unsorted') : (e.sub || 'Unspecified');
+        m[k] = (m[k]||0) + e.amt;
+      }
+      subs = subLines(Object.entries(m));
+    }
+    h += `<div class="bk"><div class="bk-top"><span class="bk-name">${c.e} ${c.name}</span>
+      <span class="bk-amt">${money(ct)}<span class="bk-pct">${pct}%</span></span></div>
+      <div class="bar"><i style="width:${Math.max(pct,2)}%;background:${c.color}"></i></div>${subs}</div>`;
+  }
+  h += '</section>';
+
+  // trips this month
+  const tripIds = [...new Set(list.filter(e => e.sub === 'Trips' && e.trip).map(e => e.trip))];
+  const trips = tripIds.map(tripById).filter(Boolean).sort((a,b) => b.start.localeCompare(a.start));
+  if (trips.length){
+    h += '<h2 class="sec-h">Trips</h2>';
+    for (const t of trips){
+      const te = db.entries.filter(e => e.trip === t.id), m = {};
+      for (const e of te){ const k = `${(TSUB[e.tsub]||{}).e||''} ${e.tsub||'Other'}`; m[k] = (m[k]||0) + e.amt; }
+      h += `<button class="trip" data-trip="${esc(t.id)}"><div class="trip-top"><span class="trip-name">✈️ ${esc(t.name)}</span>
+        <span class="bk-amt">${money(sum(te))}</span></div><div class="trip-dates">${tripDates(t)}</div>${subLines(Object.entries(m))}</button>`;
+    }
+  }
+
+  // days
+  const g = groupByDay(list);
+  h += '<h2 class="sec-h">Days</h2><div class="rows">' + Object.keys(g).map(d =>
+    `<button class="row" data-day="${d}"><span class="row-main"><div class="row-title">${d === today() ? 'Today' : fmtDay(d)}</div>
+      <div class="row-note">${g[d].length} entr${g[d].length > 1 ? 'ies' : 'y'}</div></span>
+      <span class="row-amt">${money(sum(g[d]))}</span><span class="chev">›</span></button>`).join('') + '</div>';
+  $('#content').innerHTML = h;
+}
+
+function renderInv(){
+  $('#quick').classList.add('hidden');
+  const key = curKey();
+  const list = db.entries.filter(e => isInv(e) && e.date.startsWith(key)).sort(sortDesc);
+  const total = sum(list);
+  $('#heroLabel').textContent = 'Invested in ' + curName();
+  $('#heroTotal').textContent = money(total);
+  if (!list.length){ $('#content').innerHTML = '<div class="empty">No investments this month.</div>'; return; }
+
+  let h = '<section class="card"><h2>By type</h2>';
+  for (const t of INV_TYPES){
+    const te = list.filter(e => e.itype === t.id); if (!te.length) continue;
+    const tt = sum(te), pct = Math.round(tt/total*100), m = {};
+    for (const e of te){ const k = (t.id === 'pms' ? (pmsById(e.pms)||{}).name : e.iname) || 'Unnamed'; m[k] = (m[k]||0) + e.amt; }
+    h += `<div class="bk"><div class="bk-top"><span class="bk-name">${t.e} ${t.n}</span>
+      <span class="bk-amt">${money(tt)}<span class="bk-pct">${pct}%</span></span></div>
+      <div class="bar"><i style="width:${Math.max(pct,2)}%;background:${t.color}"></i></div>${subLines(Object.entries(m))}</div>`;
+  }
+  const legacy = list.filter(e => !ITYPE[e.itype]);
+  if (legacy.length) h += `<div class="bk"><div class="bk-top"><span class="bk-name">📈 Other</span><span class="bk-amt">${money(sum(legacy))}</span></div></div>`;
+  h += '</section>';
+
+  const g = groupByDay(list);
+  for (const d of Object.keys(g))
+    h += `<div class="day-h"><span>${d === today() ? 'Today' : fmtDay(d)}</span><span>${money(sum(g[d]))}</span></div>` + rowsHTML(g[d]);
+  $('#content').innerHTML = h;
+}
+
+$('#content').addEventListener('click', ev => {
+  const r = ev.target.closest('[data-id]');
+  if (r){ const e = db.entries.find(x => x.id === r.dataset.id); if (e) openAdd(e); return; }
+  const d = ev.target.closest('[data-day]');
+  if (d){ selDay = d.dataset.day; view = 'day'; fromMonth = true; render(); scrollTo(0,0); return; }
+  const t = ev.target.closest('[data-trip]');
+  if (t) openTrip(t.dataset.trip);
+});
+$('#quick').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-quick]'); if (!b) return;
+  const n = b.dataset.quick;
+  db.entries.push({ id:newId(), amt:db.settings.fares[n], cat:'travel', sub:n, note:'', date:today(), ts:Date.now() });
+  persist(); render(); toast(n + ' added');
+});
+
+/* ---------- sheets ---------- */
+function openSheet(id){ $('#scrim').classList.add('on'); $(id).classList.add('on'); }
+function closeSheets(){ $('#scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); if (document.activeElement) document.activeElement.blur(); }
+$('#scrim').onclick = closeSheets;
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+
+/* ---------- add / edit ---------- */
+let editing = null, mode = 'exp';
+let selCat = null, selSub = null, selTrip = null, newTrip = false, selTsub = null;
+let selType = null, selPms = null, newPms = false, renPms = false;
+
+const chip = (attr, val, label, on, cls='') => `<button class="chip ${cls} ${on?'sel':''}" ${attr}="${esc(val)}">${label}</button>`;
+function drawExp(){
+  $('#catGrid').innerHTML = CATS.map(c => `<button class="cat ${selCat===c.id?'sel':''}" data-cat="${c.id}"><span class="e">${c.e}</span>${c.name}</button>`).join('');
+  const c = CAT[selCat];
+  $('#subRow').innerHTML = c && c.subs.length ? c.subs.map(s => chip('data-sub', s.n, (s.e ? s.e+' ' : '') + esc(s.n), selSub === s.n)).join('') : '';
+  const isTrip = selCat === 'misc' && selSub === 'Trips';
+  $('#tripBox').classList.toggle('hidden', !isTrip);
+  if (isTrip){
+    const trips = [...db.trips].sort((a,b) => b.start.localeCompare(a.start)).slice(0,6);
+    $('#tripChips').innerHTML = trips.map(t => chip('data-trip-pick', t.id, '✈️ ' + esc(t.name), !newTrip && selTrip === t.id)).join('')
+      + chip('data-trip-pick', '__new', '＋ New trip', newTrip, 'add');
+    $('#newTripForm').classList.toggle('hidden', !newTrip);
+    $('#tsubChips').innerHTML = TRIP_SUBS.map(s => chip('data-tsub', s.n, s.e + ' ' + s.n, selTsub === s.n)).join('');
+  }
+  $('#note').placeholder = selSub === 'Other' && selCat === 'misc' ? 'What was it?' : 'Note (optional)';
+}
+function drawInv(){
+  $('#typeGrid').innerHTML = INV_TYPES.map(t => `<button class="cat ${selType===t.id?'sel':''}" data-type="${t.id}"><span class="e">${t.e}</span>${t.n}</button>`).join('');
+  const named = selType === 'stocks' || selType === 'mf';
+  $('#nameBox').classList.toggle('hidden', !named);
+  if (named){
+    $('#iname').placeholder = ITYPE[selType].ph;
+    const names = [...new Set(db.entries.filter(e => e.itype === selType && e.iname).map(e => e.iname))];
+    $('#inameList').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  }
+  $('#pmsBox').classList.toggle('hidden', selType !== 'pms');
+  if (selType === 'pms'){
+    $('#pmsChips').innerHTML = db.pms.map(p => chip('data-pms', p.id, esc(p.name), !newPms && selPms === p.id)).join('')
+      + (selPms && !newPms ? chip('data-pms', '__ren', '✎ Rename', renPms, 'add') : '')
+      + chip('data-pms', '__new', '＋ Add PMS', newPms, 'add');
+    $('#pmsNew').classList.toggle('hidden', !(newPms || renPms));
+    $('#pmsNew').placeholder = renPms ? 'New name' : 'Name this PMS';
+  }
+}
+$('#catGrid').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-cat]'); if (!b) return;
+  if (selCat !== b.dataset.cat){ selCat = b.dataset.cat; selSub = CAT[selCat].subs.length === 1 ? CAT[selCat].subs[0].n : null; }
+  drawExp();
+});
+$('#subRow').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-sub]'); if (!b) return;
+  selSub = selSub === b.dataset.sub && selCat !== 'misc' ? null : b.dataset.sub;
+  drawExp();
+  if (selSub === 'Other' && selCat === 'misc') $('#note').focus();
+});
+$('#tripChips').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-trip-pick]'); if (!b) return;
+  if (b.dataset.tripPick === '__new'){
+    newTrip = true; selTrip = null;
+    if (!$('#tripFrom').value) $('#tripFrom').value = $('#date').value || today();
+    if (!$('#tripTo').value) $('#tripTo').value = $('#tripFrom').value;
+    drawExp(); $('#tripName').focus();
+  } else {
+    newTrip = false; selTrip = b.dataset.tripPick;
+    const t = tripById(selTrip), d = $('#date').value;
+    if (t && !editing && (d < t.start || d > t.end)) $('#date').value = today() >= t.start && today() <= t.end ? today() : t.start;
+    drawExp();
+  }
+});
+$('#tripFrom').addEventListener('change', () => {
+  const f = $('#tripFrom').value;
+  if (f && (!$('#tripTo').value || $('#tripTo').value < f)) $('#tripTo').value = f;
+  if (f && !editing && ($('#date').value < f || $('#date').value > $('#tripTo').value)) $('#date').value = f;
+});
+$('#tsubChips').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-tsub]'); if (!b) return; selTsub = b.dataset.tsub; drawExp();
+});
+$('#typeGrid').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-type]'); if (!b) return;
+  if (selType !== b.dataset.type){ selType = b.dataset.type; $('#iname').value = ''; }
+  drawInv();
+});
+$('#pmsChips').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-pms]'); if (!b) return;
+  const v = b.dataset.pms;
+  if (v === '__new'){ newPms = true; renPms = false; selPms = null; $('#pmsNew').value = 'PMS ' + (db.pms.length + 1); drawInv(); $('#pmsNew').focus(); $('#pmsNew').select(); }
+  else if (v === '__ren'){ renPms = !renPms; $('#pmsNew').value = (pmsById(selPms)||{}).name || ''; drawInv(); if (renPms){ $('#pmsNew').focus(); $('#pmsNew').select(); } }
+  else { newPms = false; renPms = false; selPms = v; drawInv(); }
+});
+
+function defaultDate(){
+  if (tab === 'exp' && view === 'day') return selDay;
+  return isCurrentMonth() ? today() : isoDay(new Date(cur.y, cur.m+1, 0));
+}
+function openAdd(entry){
+  editing = entry || null;
+  mode = entry ? (isInv(entry) ? 'inv' : 'exp') : tab;
+  const inv = mode === 'inv';
+  $('#sheetTitle').textContent = entry ? 'Edit entry' : (inv ? 'Add investment' : 'Add expense');
+  $('#expBox').classList.toggle('hidden', inv);
+  $('#invBox').classList.toggle('hidden', !inv);
+  $('#note').classList.toggle('hidden', inv);
+  $('#amt').value = entry ? String(entry.amt) : '';
+  $('#date').value = entry ? entry.date : defaultDate();
+  $('#note').value = entry && !inv ? (entry.note || '') : '';
+  selCat = entry && !inv ? entry.cat : null; selSub = entry && !inv ? (entry.sub || null) : null;
+  selTrip = entry ? (entry.trip || null) : null; selTsub = entry ? (entry.tsub || null) : null; newTrip = false;
+  $('#tripName').value = ''; $('#tripFrom').value = ''; $('#tripTo').value = '';
+  selType = entry && inv ? (entry.itype || null) : null; selPms = entry ? (entry.pms || null) : null; newPms = false; renPms = false;
+  $('#iname').value = entry && inv ? (entry.iname || '') : ''; $('#pmsNew').value = '';
+  $('#del').classList.toggle('hidden', !entry);
+  if (inv) drawInv(); else drawExp();
+  openSheet('#sheet');
+  if (!entry) $('#amt').focus();
+}
+$('#fab').onclick = () => openAdd(null);
+
+$('#save').onclick = () => {
+  const amt = parseAmt($('#amt').value);
+  if (!(amt > 0)) { toast('Enter an amount'); $('#amt').focus(); return; }
+  const date = $('#date').value || today();
+  let entry;
+  if (mode === 'exp'){
+    const note = $('#note').value.trim();
+    if (!selCat) return toast('Pick a category');
+    if (selCat === 'misc' && !selSub) return toast('Pick what kind of Misc');
+    if (selCat === 'misc' && selSub === 'Other' && !note) { $('#note').focus(); return toast('Write what it was'); }
+    entry = { amt, cat:selCat, sub:selSub, note, date };
+    if (selCat === 'misc' && selSub === 'Trips'){
+      if (newTrip){
+        const name = $('#tripName').value.trim(), start = $('#tripFrom').value, end = $('#tripTo').value;
+        if (!name) { $('#tripName').focus(); return toast('Where is the trip?'); }
+        if (!start || !end || end < start) return toast('Check the trip dates');
+        const t = { id:newId(), name, start, end }; db.trips.push(t); selTrip = t.id; newTrip = false;
+      }
+      if (!selTrip) return toast('Pick a trip');
+      if (!selTsub) return toast('Pick what it was for');
+      entry.trip = selTrip; entry.tsub = selTsub;
+    }
+  } else {
+    if (!selType) return toast('Stocks, mutual funds or PMS?');
+    entry = { amt, cat:'invest', itype:selType, date };
+    if (selType === 'pms'){
+      if (newPms){
+        const name = $('#pmsNew').value.trim(); if (!name) return toast('Name this PMS');
+        const p = { id:newId(), name }; db.pms.push(p); selPms = p.id; newPms = false;
+      }
+      if (!selPms) return toast('Pick a PMS');
+      if (renPms){ const nn = $('#pmsNew').value.trim(), p = pmsById(selPms); if (p && nn) p.name = nn; renPms = false; }
+      entry.pms = selPms;
+    } else {
+      const n = $('#iname').value.trim(); if (n) entry.iname = n;
+    }
+  }
+  const wasEdit = !!editing;
+  if (editing){
+    const i = db.entries.indexOf(editing);
+    db.entries[i] = Object.assign({ id:editing.id, ts:editing.ts }, entry);
+  } else db.entries.push(Object.assign({ id:newId(), ts:Date.now() }, entry));
+  persist();
+
+  // keep the view where the entry is
+  if (mode === 'exp' && tab === 'exp' && view === 'day'){
+    if (date !== selDay){ closeSheets(); render(); toast('Saved to ' + fmtDay(date)); return; }
+  } else if (mode === tab){ const [y,m] = date.split('-').map(Number); cur = { y, m:m-1 }; }
+  closeSheets(); render(); toast(wasEdit ? 'Updated' : 'Saved');
+};
+$('#del').onclick = async () => {
+  if (!editing || !(await ask('Delete this entry?', 'Delete'))) return;
+  db.entries = db.entries.filter(e => e !== editing);
+  persist(); closeSheets(); render(); toast('Deleted');
+};
+
+/* ---------- trip edit ---------- */
+let editTrip = null;
+function openTrip(id){
+  editTrip = tripById(id); if (!editTrip) return;
+  $('#tripTitle').textContent = editTrip.name;
+  $('#etName').value = editTrip.name; $('#etFrom').value = editTrip.start; $('#etTo').value = editTrip.end;
+  const te = db.entries.filter(e => e.trip === id).sort((a,b) => a.date.localeCompare(b.date));
+  $('#etList').innerHTML = te.length ? `<div class="day-h"><span>${te.length} expense${te.length>1?'s':''}</span><span>${money(sum(te))}</span></div>` + rowsHTML(te) : '';
+  openSheet('#tripSheet');
+}
+$('#etList').addEventListener('click', ev => {
+  const r = ev.target.closest('[data-id]'); if (!r) return;
+  const e = db.entries.find(x => x.id === r.dataset.id); if (!e) return;
+  closeSheets(); setTimeout(() => openAdd(e), 50);
+});
+$('#etSave').onclick = () => {
+  const name = $('#etName').value.trim(), start = $('#etFrom').value, end = $('#etTo').value;
+  if (!name) return toast('Name the trip');
+  if (!start || !end || end < start) return toast('Check the trip dates');
+  Object.assign(editTrip, { name, start, end }); persist(); closeSheets(); render(); toast('Trip saved');
+};
+$('#etDel').onclick = async () => {
+  const n = db.entries.filter(e => e.trip === editTrip.id).length;
+  if (!(await ask(n ? `Delete this trip and its ${n} expense${n>1?'s':''}?` : 'Delete this trip?', 'Delete'))) return;
+  db.entries = db.entries.filter(e => e.trip !== editTrip.id);
+  db.trips = db.trips.filter(t => t !== editTrip);
+  persist(); closeSheets(); render(); toast('Trip deleted');
+};
+
+/* ---------- settings ---------- */
+function fillSettings(){
+  $('#fareList').innerHTML = CAT.travel.subs.map(s => `<label class="field">${s.n} (₹)<input data-fare="${s.n}" inputmode="decimal" placeholder="Not set" value="${db.settings.fares[s.n] || ''}"></label>`).join('');
+  const lb = db.settings.lastBackup;
+  $('#backupInfo').textContent = `${db.entries.length} entries stored. ` +
+    (lb ? `Last backup: ${new Date(lb).toLocaleDateString('en-IN',{ day:'numeric', month:'short', year:'numeric' })}.` : 'Not backed up yet.');
+}
+$('#openSettings').onclick = () => { fillSettings(); openSheet('#settings'); };
+$('#fareList').addEventListener('change', ev => {
+  const i = ev.target.closest('[data-fare]'); if (!i) return;
+  const v = parseAmt(i.value); db.settings.fares[i.dataset.fare] = v > 0 ? v : 0; persist(); render(); toast('Saved');
+});
+
+async function shareFile(name, text, type){
+  const file = new File([text], name, { type });
+  if (navigator.canShare && navigator.canShare({ files:[file] })){
+    try { await navigator.share({ files:[file] }); return true; }
+    catch(e){ if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return true;
+}
+async function backup(){
+  const payload = { app:'spends', version:2, exported:new Date().toISOString(), entries:db.entries, trips:db.trips, pms:db.pms, settings:{ fares:db.settings.fares } };
+  const ok = await shareFile(`spends-backup-${today()}.json`, JSON.stringify(payload), 'application/json');
+  if (ok){ db.settings.lastBackup = new Date().toISOString(); persist(); fillSettings(); render(); toast('Backup ready — save it to Files'); }
+}
+$('#exportJson').onclick = backup;
+$('#nudgeBackup').onclick = backup;
+$('#exportCsv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const rows = [['Date','Type','Category','Subcategory','Detail','Amount (INR)','Note']].concat(
+    [...db.entries].sort((a,b) => a.date.localeCompare(b.date)).map(e => {
+      if (isInv(e)){ const t = ITYPE[e.itype]; return [e.date,'Investment', t ? t.n : 'Other', '', e.itype === 'pms' ? (pmsById(e.pms)||{}).name : (e.iname||''), e.amt, '']; }
+      const c = CAT[e.cat] || CAT.misc, tr = tripById(e.trip);
+      return [e.date,'Expense', c.name, e.sub||'', tr ? `${tr.name} · ${e.tsub||''}` : '', e.amt, e.note||''];
+    }));
+  shareFile(`spends-${today()}.csv`, rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
+};
+$('#importJson').onclick = () => $('#importFile').click();
+$('#importFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if (!data || !Array.isArray(data.entries)) throw new Error('bad');
+    const have = new Set(db.entries.map(e => e.id));
+    const fresh = data.entries.filter(e => e && e.id && !have.has(e.id) && typeof e.amt === 'number' && e.date);
+    if (!(await ask(`Add ${fresh.length} entries from this backup? Existing entries are kept.`, 'Restore'))) return;
+    db.entries.push(...fresh);
+    for (const [k, list] of [['trips', data.trips], ['pms', data.pms]]){
+      if (!Array.isArray(list)) continue;
+      const ids = new Set(db[k].map(x => x.id));
+      db[k].push(...list.filter(x => x && x.id && !ids.has(x.id)));
+    }
+    if (data.settings && data.settings.fares) for (const [k,v] of Object.entries(data.settings.fares)) if (!db.settings.fares[k] && v > 0) db.settings.fares[k] = v;
+    persist(); fillSettings(); render(); toast(`Restored ${fresh.length} entries`);
+  }catch(e){ toast("That file isn't a Spends backup"); }
+});
+
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
