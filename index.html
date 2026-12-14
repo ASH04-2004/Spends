@@ -133,6 +133,9 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .set-group .field + .field{border-top:1px solid var(--line)}
 .set-btn{display:block;width:100%;text-align:left;padding:14px;font-weight:500}
 .set-btn + .set-btn,.field + .set-btn{border-top:1px solid var(--line)}
+.tog{appearance:none;-webkit-appearance:none;flex:none!important;width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;transition:background .2s;cursor:pointer}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tog:checked{background:#34c759}.tog:checked::after{transform:translateX(20px)}
 .set-btn.acc{color:var(--accent);font-weight:600}
 .set-btn:active{background:var(--chip)}
 .fine{color:var(--muted);font-size:13px;padding:0 4px 12px;margin:0}
@@ -246,6 +249,11 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 <div id="settings" class="sheet" role="dialog" aria-labelledby="setTitle">
   <div class="grab"></div>
   <div class="sheet-head"><h3 id="setTitle">Settings</h3><button class="text-btn" data-close>Done</button></div>
+
+  <div class="set-group">
+    <label class="field">Open straight to Add expense<input id="autoAdd" type="checkbox" class="tog"></label>
+  </div>
+  <p class="fine">Each time you open the app, the add screen is ready.</p>
 
   <h2 class="sec-h">Usual fares</h2>
   <div class="set-group" id="fareList"></div>
@@ -741,12 +749,14 @@ $('#etDel').onclick = async () => {
 
 /* ---------- settings ---------- */
 function fillSettings(){
+  $('#autoAdd').checked = !!db.settings.autoAdd;
   $('#fareList').innerHTML = CAT.travel.subs.map(s => `<label class="field">${s.n} (₹)<input data-fare="${s.n}" inputmode="decimal" placeholder="Not set" value="${db.settings.fares[s.n] || ''}"></label>`).join('');
   const lb = db.settings.lastBackup;
   $('#backupInfo').textContent = `${db.entries.length} entries stored. ` +
     (lb ? `Last backup: ${new Date(lb).toLocaleDateString('en-IN',{ day:'numeric', month:'short', year:'numeric' })}.` : 'Not backed up yet.');
 }
 $('#openSettings').onclick = () => { fillSettings(); openSheet('#settings'); };
+$('#autoAdd').addEventListener('change', () => { db.settings.autoAdd = $('#autoAdd').checked; persist(); toast(db.settings.autoAdd ? 'On' : 'Off'); });
 $('#fareList').addEventListener('change', ev => {
   const i = ev.target.closest('[data-fare]'); if (!i) return;
   const v = parseAmt(i.value); db.settings.fares[i.dataset.fare] = v > 0 ? v : 0; persist(); render(); toast('Saved');
@@ -799,7 +809,19 @@ $('#importFile').addEventListener('change', async ev => {
   }catch(e){ toast("That file isn't a Spends backup"); }
 });
 
+/* ---------- open straight to Add expense ---------- */
+function quickAdd(){
+  if (!db.settings.autoAdd || document.querySelector('.sheet.on') || $('#dlg').classList.contains('on')) return;
+  tab = 'exp'; view = 'day'; selDay = today(); fromMonth = false; render(); openAdd(null);
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 30000){ if (selDay > today()) selDay = today(); quickAdd(); }
+});
+
 render();
+quickAdd();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

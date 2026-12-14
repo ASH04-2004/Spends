@@ -1,6 +1,6 @@
 // Caches the app's own files so it opens offline. It never sends your data anywhere.
 // When you update index.html, change the version below so phones pick up the new copy.
-const CACHE = 'spends-v3';
+const CACHE = 'spends-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
