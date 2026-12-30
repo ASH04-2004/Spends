@@ -31,9 +31,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.top{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:2px;padding:10px 10px 4px 16px;max-width:560px;margin:0 auto}
+.top .seg{margin-right:4px}
+.top .icon-btn{width:36px;display:grid;place-items:center;position:relative}
+.dot{position:absolute;top:7px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;flex:1}
 .seg button{flex:1;padding:9px 0;border-radius:9px;font-weight:600;font-size:15px;color:var(--muted)}
+.top .seg button{flex:1 1 auto;padding:9px 8px;font-size:14px;white-space:nowrap}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .seg.small{margin:14px auto 0;max-width:220px}
 .seg.small button{padding:6px 0;font-size:14px}
@@ -140,6 +144,44 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .set-btn:active{background:var(--chip)}
 .fine{color:var(--muted);font-size:13px;padding:0 4px 12px;margin:0}
 
+.bal{padding:6px 16px}
+.bl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;font-variant-numeric:tabular-nums}
+.bl + .bl{border-top:1px solid var(--line)}
+.bl span:first-child{color:var(--muted)}
+.bl span:last-child{font-weight:600}
+.bl input{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--chip);border:0;border-radius:10px;padding:6px 10px;width:9.5em;text-align:right;outline:none}
+.bl input::placeholder{color:var(--muted);font-weight:500}
+.bl.tot span{color:var(--ink)!important;font-weight:700;font-size:17px}
+.bstat{margin:2px 0 10px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:15px;text-align:center}
+.bstat.ok{background:#14a38b22;color:var(--inv)}
+.bstat{display:block;width:100%}
+.bstat.off{background:var(--chip);color:var(--accent)}
+.bstat.off small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.bstat.done{background:var(--chip);color:var(--muted);font-weight:500}
+.ex-seg{margin-bottom:14px}
+.wheel{position:relative;display:flex;gap:4px;height:216px;margin:2px 0 16px;background:var(--card);border-radius:16px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.wband{position:absolute;left:8px;right:8px;top:90px;height:36px;border-radius:10px;background:var(--chip);pointer-events:none}
+.wcol{position:relative;flex:1.4;overflow-y:auto;scroll-snap-type:y mandatory;padding:90px 0;scrollbar-width:none}
+.wcol.yr{flex:1}
+.wcol::-webkit-scrollbar{display:none}
+.wcol div{height:36px;line-height:36px;text-align:center;font-size:20px;scroll-snap-align:center;color:var(--muted);cursor:pointer}
+.wcol div.on{color:var(--ink);font-weight:600}
+.sheet.tall{height:88vh}
+.search{margin:0;flex:1;margin-right:12px;padding:11px 14px}
+.qsum{color:var(--muted);font-size:13px;padding:0 4px 10px}
+.mh{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:600;padding:4px 4px 6px}
+.hint{display:block;width:100%;text-align:left;background:var(--card);border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;font-size:14px;margin:-2px 0 12px;color:var(--ink)}
+.hint b{color:var(--accent)}
+.rep{background:var(--card);border-radius:14px;margin-top:10px;text-align:center;color:var(--accent);font-weight:600}
+.cnt{float:right;color:var(--muted);font-weight:500}
+.cnt b{color:var(--accent)}
+.sugg{background:var(--card);border-radius:var(--radius);padding:4px 0 12px;margin-bottom:12px;border:1px dashed var(--accent)}
+.sugg .row:active{background:none}
+.sugg-btns{display:flex;gap:8px;padding:0 14px}
+.sugg-btns button{flex:1;padding:10px;border-radius:12px;font-weight:600;font-size:14px;background:var(--chip)}
+.sugg-btns .go{background:var(--accent);color:var(--accent-ink)}
+.paused{opacity:.5}
 .dlg{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(0,0,0,.4);padding:24px}
 .dlg.on{display:grid}
 .dlg-box{background:var(--card);border-radius:18px;padding:20px;max-width:320px;width:100%;text-align:center}
@@ -158,8 +200,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   <div class="seg" role="tablist">
     <button data-tab="exp" role="tab">Expenses</button>
     <button data-tab="inv" role="tab">Investments</button>
+    <button data-tab="bal" role="tab">Balance</button>
   </div>
-  <button id="openSettings" class="icon-btn gear" aria-label="Settings">⚙︎</button>
+  <button id="openSearch" class="icon-btn" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></button>
+  <button id="openSettings" class="icon-btn gear" aria-label="Settings">⚙︎<span id="gearDot" class="dot hidden"></span></button>
 </header>
 
 <main>
@@ -202,6 +246,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   <div id="expBox">
     <div id="catGrid" class="cat-grid four"></div>
     <div id="subRow" class="chips"></div>
+    <button id="recHint" class="hint hidden"></button>
     <div id="tripBox" class="hidden">
       <div class="mini-h">Which trip?</div>
       <div id="tripChips" class="chips"></div>
@@ -217,6 +262,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
   <div id="invBox">
     <div id="typeGrid" class="cat-grid"></div>
+    <button id="recHintInv" class="hint hidden"></button>
     <div id="nameBox" class="hidden">
       <input id="iname" class="note" list="inameList" maxlength="50" autocomplete="off">
       <datalist id="inameList"></datalist>
@@ -227,9 +273,12 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     </div>
   </div>
 
+  <div id="flowBox" class="hidden"><div id="flowChips" class="chips"></div></div>
+
   <label class="field">Date<input id="date" type="date"></label>
   <input id="note" class="note" maxlength="80" autocomplete="off">
   <button id="save" class="primary">Save</button>
+  <button id="repeatBtn" class="set-btn rep hidden"></button>
   <button id="del" class="danger hidden">Delete entry</button>
 </div>
 
@@ -255,6 +304,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   </div>
   <p class="fine">Each time you open the app, the add screen is ready.</p>
 
+  <div class="set-group">
+    <button id="openRec" class="set-btn">Recurring<span id="recCount" class="cnt"></span></button>
+  </div>
+
   <h2 class="sec-h">Usual fares</h2>
   <div class="set-group" id="fareList"></div>
   <p class="fine">Set a fare and a one-tap button for it appears on Today.</p>
@@ -262,11 +315,54 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   <div class="set-group">
     <button id="exportJson" class="set-btn">Back up data</button>
     <button id="importJson" class="set-btn">Restore from backup</button>
-    <button id="exportCsv" class="set-btn">Export as spreadsheet (CSV)</button>
+    <button id="exportCsv" class="set-btn">Export spreadsheet</button>
+    <button id="exportBs" class="set-btn">Export balance sheet</button>
   </div>
   <p class="fine" id="backupInfo"></p>
   <p class="fine">Everything you enter stays on this phone, inside this app. Back up monthly and save the file to iCloud Drive. Restore only adds what's missing, so it never duplicates.</p>
   <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+</div>
+
+<!-- Search -->
+<div id="searchSheet" class="sheet tall" role="dialog" aria-label="Search">
+  <div class="grab"></div>
+  <div class="sheet-head"><input id="q" class="note search" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search"><button class="text-btn" data-close>Done</button></div>
+  <div id="qf" class="chips"></div>
+  <div id="qsum" class="qsum"></div>
+  <div id="qres"></div>
+</div>
+
+<!-- Recurring -->
+<div id="recSheet" class="sheet tall" role="dialog" aria-labelledby="recTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="recTitle">Recurring</h3><button class="text-btn" data-close>Done</button></div>
+  <div id="recSugg"></div>
+  <div id="recList"></div>
+</div>
+<div id="recEdit" class="sheet" role="dialog" aria-labelledby="reTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="reTitle">Recurring</h3><button id="reBack" class="text-btn">Cancel</button></div>
+  <label class="field">Amount (₹)<input id="reAmt" inputmode="decimal"></label>
+  <label class="field">Day of month<input id="reDay" inputmode="numeric" maxlength="2"></label>
+  <button id="reSave" class="primary">Save</button>
+  <div class="set-group" style="margin-top:12px"><button id="rePause" class="set-btn"></button></div>
+  <button id="reDel" class="danger">Delete recurring</button>
+</div>
+
+<!-- Export -->
+<div id="exportSheet" class="sheet" role="dialog" aria-labelledby="exTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="exTitle">Export</h3><button class="text-btn" data-close>Cancel</button></div>
+  <div class="seg ex-seg"><button data-exmode="month">Month</button><button data-exmode="range">Date range</button></div>
+  <div id="exMonthBox">
+    <div class="chips"><button class="chip" data-exq="0">This month</button><button class="chip" data-exq="-1">Last month</button></div>
+    <div class="wheel"><div class="wband"></div><div class="wcol" id="wMonth"></div><div class="wcol yr" id="wYear"></div></div>
+  </div>
+  <div id="exRangeBox" class="hidden">
+    <label class="field">From<input id="exFrom" type="date"></label>
+    <label class="field">To<input id="exTo" type="date"></label>
+  </div>
+  <button id="exGo" class="primary">Export</button>
 </div>
 
 <div id="dlg" class="dlg"><div class="dlg-box"><p id="dlgMsg"></p><div class="dlg-btns"><button id="dlgNo">Cancel</button><button id="dlgYes" class="go">OK</button></div></div></div>
@@ -295,22 +391,29 @@ const INV_TYPES = [
   { id:'mf',     n:'Mutual funds', e:'🏦', color:'#3b82f6', ph:'Which fund?' },
   { id:'pms',    n:'PMS',          e:'🧑‍💼', color:'#a855f7' },
 ];
+const INFLOW_TYPES = [ { n:'Salary', e:'💰' }, { n:'Paid back', e:'🤝' }, { n:'Refund', e:'🔁' }, { n:'Other', e:'📝' } ];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const FLOW = Object.fromEntries(INFLOW_TYPES.map(t => [t.n, t]));
 const MISC = Object.fromEntries(MISC_SUBS.map(s => [s.n, s]));
 const TSUB = Object.fromEntries(TRIP_SUBS.map(s => [s.n, s]));
 const ITYPE = Object.fromEntries(INV_TYPES.map(t => [t.id, t]));
 const $ = s => document.querySelector(s);
 const isInv = e => e.cat === 'invest';
+const isFlow = e => e.cat === 'inflow';
+const isExp = e => !!CAT[e.cat];
 
 /* ---------- storage (on this phone only) ---------- */
 function load(){
-  const d = { entries:[], trips:[], pms:[], settings:{ fares:{}, lastBackup:null } };
+  const d = { entries:[], trips:[], pms:[], balances:{}, recurring:[], settings:{ fares:{}, lastBackup:null } };
   let r = null;
   try{ r = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
   if (r && Array.isArray(r.entries)){
     d.entries = r.entries;
     if (Array.isArray(r.trips)) d.trips = r.trips;
     if (Array.isArray(r.pms)) d.pms = r.pms;
+    if (r.balances && typeof r.balances === 'object') d.balances = r.balances;
+    if (Array.isArray(r.recurring)) d.recurring = r.recurring;
     Object.assign(d.settings, r.settings || {});
     if (!d.settings.fares || typeof d.settings.fares !== 'object') d.settings.fares = {};
   }
@@ -380,6 +483,10 @@ $('#backMonth').onclick = () => { view = 'month'; fromMonth = false; render(); }
 
 /* ---------- entry display ---------- */
 function look(e){
+  if (isFlow(e)){
+    const t = FLOW[e.sub];
+    return { e: t ? t.e : '💰', color:'#14a38b', title: e.sub === 'Other' && e.note ? e.note : (e.sub || 'Inflow'), sub: e.sub === 'Other' ? 'Other' : e.note };
+  }
   if (isInv(e)){
     const t = ITYPE[e.itype];
     const name = e.itype === 'pms' ? (pmsById(e.pms) || {}).name : e.iname;
@@ -397,14 +504,21 @@ function look(e){
   }
   return { e:c.e, color:c.color, title: e.sub && c.subs.length > 1 ? `${c.name} · ${e.sub}` : c.name, sub: e.note };
 }
-function rowsHTML(list){
+function rowsHTML(list, withDate){
   return '<div class="rows">' + list.map(e => {
     const l = look(e);
-    return `<button class="row ${isInv(e)?'inv':''}" data-id="${esc(e.id)}">
+    return `<button class="row ${isInv(e)||isFlow(e)?'inv':''}" data-id="${esc(e.id)}">
       <span class="em" style="background:${l.color}22">${l.e}</span>
-      <span class="row-main"><div class="row-title">${esc(l.title)}</div>${l.sub ? `<div class="row-note">${esc(l.sub)}</div>` : ''}</span>
+      <span class="row-main"><div class="row-title">${esc(l.title)}</div>${note(e, l, withDate)}</span>
       <span class="row-amt">${money(e.amt)}</span></button>`;
   }).join('') + '</div>';
+}
+function note(e, l, withDate){
+  const bits = [];
+  if (withDate) bits.push(fmtDay(e.date));
+  if (l.sub) bits.push(esc(l.sub));
+  if (e.rec) bits.push('↻ Recurring');
+  return bits.length ? `<div class="row-note">${bits.join(' · ')}</div>` : '';
 }
 function groupByDay(list){
   const g = {}; for (const e of list) (g[e.date] = g[e.date] || []).push(e); return g;
@@ -424,9 +538,9 @@ function render(){
   $('#backMonth').classList.toggle('hidden', !(dayView && fromMonth));
   $('#monthLabel').textContent = new Date(cur.y,cur.m,1).toLocaleDateString('en-IN',{ month:'long', year:'numeric' });
   $('#nextM').disabled = isCurrentMonth();
-  $('#fab').setAttribute('aria-label', exp ? 'Add expense' : 'Add investment');
+  $('#fab').setAttribute('aria-label', exp ? 'Add expense' : tab === 'inv' ? 'Add investment' : 'Add inflow');
 
-  if (!exp) renderInv(); else if (dayView) renderDay(); else renderMonth();
+  if (tab === 'inv') renderInv(); else if (tab === 'bal') renderBal(); else if (dayView) renderDay(); else renderMonth();
 
   const lb = db.settings.lastBackup ? new Date(db.settings.lastBackup) : null;
   const first = db.entries.reduce((m,e) => Math.min(m, e.ts || Date.now()), Date.now());
@@ -440,7 +554,7 @@ function renderDay(){
   $('#prevD').disabled = selDay <= monthStart(selDay);
   $('#nextD').disabled = selDay >= dayMax();
   $('#backMonth').textContent = '‹ All of ' + toDate(selDay).toLocaleDateString('en-IN',{ month:'long' });
-  const list = db.entries.filter(e => !isInv(e) && e.date === selDay).sort(sortDesc);
+  const list = db.entries.filter(e => isExp(e) && e.date === selDay).sort(sortDesc);
   $('#heroLabel').textContent = selDay === t ? 'Spent today' : selDay === addDays(t,-1) ? 'Spent yesterday' : 'Spent on ' + fmtDay(selDay);
   $('#heroTotal').textContent = money(sum(list));
   const fares = CAT.travel.subs.map(s => s.n).filter(n => db.settings.fares[n] > 0);
@@ -453,7 +567,7 @@ function renderDay(){
 function renderMonth(){
   $('#quick').classList.add('hidden');
   const key = curKey();
-  const list = db.entries.filter(e => !isInv(e) && e.date.startsWith(key)).sort(sortDesc);
+  const list = db.entries.filter(e => isExp(e) && e.date.startsWith(key)).sort(sortDesc);
   const total = sum(list);
   $('#heroLabel').textContent = 'Spent in ' + curName();
   $('#heroTotal').textContent = money(total);
@@ -529,7 +643,86 @@ function renderInv(){
   $('#content').innerHTML = h;
 }
 
+/* ---------- balance ---------- */
+const isNum = v => typeof v === 'number' && isFinite(v);
+const round2 = n => Math.round(n*100)/100;
+const prevKey = k => { let [y,m] = k.split('-').map(Number); m--; if (m < 1){ m = 12; y--; } return y+'-'+pad(m); };
+const keyEnd = k => monthEnd(k+'-01');
+function flows(from, to){
+  const f = { inflow:0, spent:0, invested:0 };
+  for (const e of db.entries){
+    if (e.date < from || e.date > to) continue;
+    if (isFlow(e)) f.inflow += e.amt; else if (isInv(e)) f.invested += e.amt; else if (isExp(e)) f.spent += e.amt;
+  }
+  return f;
+}
+function monthCalc(key){
+  const anchors = Object.keys(db.balances).filter(k => { const b = db.balances[k]; return b && (isNum(b.opening) || isNum(b.actual)); }).sort();
+  const first = anchors[0], memo = {};
+  const calc = k => {
+    if (memo[k]) return memo[k];
+    const b = db.balances[k] || {}, f = flows(k+'-01', keyEnd(k));
+    let expOpening = null;
+    if (first && prevKey(k) >= first){ const p = calc(prevKey(k)); if (p.closing !== null) expOpening = p.closing; }
+    const actOpening = isNum(b.opening) ? b.opening : null;
+    const opening = actOpening !== null ? actOpening : expOpening, src = actOpening !== null ? 'set' : expOpening !== null ? 'carried' : null;
+    const expected = opening === null ? null : round2(opening + f.inflow - f.spent - f.invested);
+    const actual = isNum(b.actual) ? b.actual : null;
+    return memo[k] = Object.assign(f, { opening, expOpening, actOpening, src, expected, actual, closing: actual !== null ? actual : expected });
+  };
+  return calc(key);
+}
+function openingAt(date){
+  const k = date.slice(0,7), c = monthCalc(k);
+  if (c.opening === null) return null;
+  if (date === k+'-01') return c.opening;
+  const f = flows(k+'-01', addDays(date,-1));
+  return round2(c.opening + f.inflow - f.spent - f.invested);
+}
+function balStatus(exp, act, which, noted){
+  if (exp === null || act === null) return '';
+  const d = round2(act - exp);
+  if (Math.abs(d) < 1) return '<div class="bstat ok">Matches ✓</div>';
+  const txt = d < 0 ? `${money(-d)} not accounted for` : `${money(d)} more than expected`;
+  return noted ? `<button class="bstat done" data-noted="${which}">${txt} · checked</button>`
+               : `<button class="bstat off" data-noted="${which}">${txt}<small>Tap once you've checked</small></button>`;
+}
+function renderBal(){
+  $('#quick').classList.add('hidden');
+  const k = curKey(), c = monthCalc(k), b = db.balances[k] || {};
+  $('#heroLabel').textContent = 'Expected closing · end of ' + curName();
+  $('#heroTotal').textContent = c.expected === null ? '—' : money(c.expected);
+  const line = (label, v, sign) => `<div class="bl"><span>${label}</span><span>${sign}${money(v)}</span></div>`;
+  let h = '<section class="card bal">';
+  if (c.expOpening !== null) h += `<div class="bl"><span>Expected opening</span><span>${money(c.expOpening)}</span></div>`;
+  h += `<label class="bl"><span>${c.expOpening !== null ? 'Actual opening' : 'Opening balance'}</span><input data-bal="opening" inputmode="decimal" placeholder="${c.expOpening !== null ? 'Enter' : 'Set'}" value="${isNum(b.opening) ? b.opening : ''}"></label>`;
+  h += balStatus(c.expOpening, c.actOpening, 'open', b.notedOpen);
+  h += line('Inflow', c.inflow, '+ ') + line('Spent', c.spent, '− ') + line('Invested', c.invested, '− ');
+  h += `<div class="bl tot"><span>Expected closing</span><span>${c.expected === null ? '—' : money(c.expected)}</span></div>`;
+  h += `<label class="bl"><span>Actual closing</span><input data-bal="actual" inputmode="decimal" placeholder="Enter" value="${isNum(b.actual) ? b.actual : ''}"></label>`;
+  h += balStatus(c.expected, c.actual, 'close', b.notedClose) + '</section>';
+  const list = db.entries.filter(e => isFlow(e) && e.date.startsWith(k)).sort(sortDesc);
+  h += '<h2 class="sec-h">Inflow</h2>' + (list.length ? rowsHTML(list) : '<div class="empty">No inflow this month.</div>');
+  $('#content').innerHTML = h;
+}
+$('#content').addEventListener('change', ev => {
+  const i = ev.target.closest('[data-bal]'); if (!i) return;
+  const k = curKey(), b = db.balances[k] = db.balances[k] || {}, v = parseAmt(i.value);
+  if (!i.value.trim() || !isFinite(v)) delete b[i.dataset.bal]; else b[i.dataset.bal] = v;
+  delete b[i.dataset.bal === 'opening' ? 'notedOpen' : 'notedClose'];
+  if (!Object.keys(b).length) delete db.balances[k];
+  persist(); render(); toast('Saved');
+  if (i.dataset.bal === 'actual' && isNum(b.actual))
+    setTimeout(async () => { if (await ask(`${curName()} closed. Back up your data now?`, 'Back up')) backup(); }, 400);
+});
+
 $('#content').addEventListener('click', ev => {
+  const n = ev.target.closest('[data-noted]');
+  if (n){
+    const k = curKey(), b = db.balances[k] = db.balances[k] || {}, f = n.dataset.noted === 'open' ? 'notedOpen' : 'notedClose';
+    if (b[f]) delete b[f]; else b[f] = true;
+    persist(); render(); toast(b[f] ? 'Marked as checked' : 'Unmarked'); return;
+  }
   const r = ev.target.closest('[data-id]');
   if (r){ const e = db.entries.find(x => x.id === r.dataset.id); if (e) openAdd(e); return; }
   const d = ev.target.closest('[data-day]');
@@ -553,7 +746,8 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 /* ---------- add / edit ---------- */
 let editing = null, mode = 'exp';
 let selCat = null, selSub = null, selTrip = null, newTrip = false, selTsub = null;
-let selType = null, selPms = null, newPms = false, renPms = false;
+let selType = null, selPms = null, newPms = false, renPms = false, selFlow = null;
+const TAB_MODE = { exp:'exp', inv:'inv', bal:'flow' }, MODE_TAB = { exp:'exp', inv:'inv', flow:'bal' };
 
 const chip = (attr, val, label, on, cls='') => `<button class="chip ${cls} ${on?'sel':''}" ${attr}="${esc(val)}">${label}</button>`;
 function drawExp(){
@@ -571,6 +765,14 @@ function drawExp(){
   }
   $('#note').placeholder = selSub === 'Other' && selCat === 'misc' ? 'What was it?' : 'Note (optional)';
 }
+function drawFlow(){
+  $('#flowChips').innerHTML = INFLOW_TYPES.map(t => chip('data-flow', t.n, t.e + ' ' + t.n, selFlow === t.n)).join('');
+  $('#note').placeholder = selFlow === 'Other' ? 'What was it?' : 'Note (optional)';
+}
+$('#flowChips').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-flow]'); if (!b) return; selFlow = b.dataset.flow; drawFlow();
+  if (selFlow === 'Other') $('#note').focus();
+});
 function drawInv(){
   $('#typeGrid').innerHTML = INV_TYPES.map(t => `<button class="cat ${selType===t.id?'sel':''}" data-type="${t.id}"><span class="e">${t.e}</span>${t.n}</button>`).join('');
   const named = selType === 'stocks' || selType === 'mf';
@@ -592,12 +794,12 @@ function drawInv(){
 $('#catGrid').addEventListener('click', ev => {
   const b = ev.target.closest('[data-cat]'); if (!b) return;
   if (selCat !== b.dataset.cat){ selCat = b.dataset.cat; selSub = CAT[selCat].subs.length === 1 ? CAT[selCat].subs[0].n : null; }
-  drawExp();
+  drawExp(); drawRecHints();
 });
 $('#subRow').addEventListener('click', ev => {
   const b = ev.target.closest('[data-sub]'); if (!b) return;
   selSub = selSub === b.dataset.sub && selCat !== 'misc' ? null : b.dataset.sub;
-  drawExp();
+  drawExp(); drawRecHints();
   if (selSub === 'Other' && selCat === 'misc') $('#note').focus();
 });
 $('#tripChips').addEventListener('click', ev => {
@@ -625,7 +827,7 @@ $('#tsubChips').addEventListener('click', ev => {
 $('#typeGrid').addEventListener('click', ev => {
   const b = ev.target.closest('[data-type]'); if (!b) return;
   if (selType !== b.dataset.type){ selType = b.dataset.type; $('#iname').value = ''; }
-  drawInv();
+  drawInv(); drawRecHints();
 });
 $('#pmsChips').addEventListener('click', ev => {
   const b = ev.target.closest('[data-pms]'); if (!b) return;
@@ -641,22 +843,26 @@ function defaultDate(){
 }
 function openAdd(entry){
   editing = entry || null;
-  mode = entry ? (isInv(entry) ? 'inv' : 'exp') : tab;
-  const inv = mode === 'inv';
-  $('#sheetTitle').textContent = entry ? 'Edit entry' : (inv ? 'Add investment' : 'Add expense');
-  $('#expBox').classList.toggle('hidden', inv);
+  mode = entry ? (isInv(entry) ? 'inv' : isFlow(entry) ? 'flow' : 'exp') : TAB_MODE[tab];
+  const inv = mode === 'inv', flow = mode === 'flow';
+  $('#sheetTitle').textContent = entry ? 'Edit entry' : (inv ? 'Add investment' : flow ? 'Add inflow' : 'Add expense');
+  $('#expBox').classList.toggle('hidden', mode !== 'exp');
   $('#invBox').classList.toggle('hidden', !inv);
+  $('#flowBox').classList.toggle('hidden', !flow);
+  selFlow = entry && flow ? (entry.sub || null) : null;
   $('#note').classList.toggle('hidden', inv);
   $('#amt').value = entry ? String(entry.amt) : '';
   $('#date').value = entry ? entry.date : defaultDate();
   $('#note').value = entry && !inv ? (entry.note || '') : '';
-  selCat = entry && !inv ? entry.cat : null; selSub = entry && !inv ? (entry.sub || null) : null;
+  selCat = entry && mode === 'exp' ? entry.cat : null; selSub = entry && mode === 'exp' ? (entry.sub || null) : null;
   selTrip = entry ? (entry.trip || null) : null; selTsub = entry ? (entry.tsub || null) : null; newTrip = false;
   $('#tripName').value = ''; $('#tripFrom').value = ''; $('#tripTo').value = '';
   selType = entry && inv ? (entry.itype || null) : null; selPms = entry ? (entry.pms || null) : null; newPms = false; renPms = false;
   $('#iname').value = entry && inv ? (entry.iname || '') : ''; $('#pmsNew').value = '';
   $('#del').classList.toggle('hidden', !entry);
-  if (inv) drawInv(); else drawExp();
+  drawRepeat();
+  drawRecHints();
+  if (inv) drawInv(); else if (flow) drawFlow(); else drawExp();
   openSheet('#sheet');
   if (!entry) $('#amt').focus();
 }
@@ -684,6 +890,11 @@ $('#save').onclick = () => {
       if (!selTsub) return toast('Pick what it was for');
       entry.trip = selTrip; entry.tsub = selTsub;
     }
+  } else if (mode === 'flow'){
+    const note = $('#note').value.trim();
+    if (!selFlow) return toast('Pick what kind of inflow');
+    if (selFlow === 'Other' && !note) { $('#note').focus(); return toast('Write what it was'); }
+    entry = { amt, cat:'inflow', sub:selFlow, note, date };
   } else {
     if (!selType) return toast('Stocks, mutual funds or PMS?');
     entry = { amt, cat:'invest', itype:selType, date };
@@ -709,8 +920,8 @@ $('#save').onclick = () => {
   // keep the view where the entry is
   if (mode === 'exp' && tab === 'exp' && view === 'day'){
     if (date !== selDay){ closeSheets(); render(); toast('Saved to ' + fmtDay(date)); return; }
-  } else if (mode === tab){ const [y,m] = date.split('-').map(Number); cur = { y, m:m-1 }; }
-  closeSheets(); render(); toast(wasEdit ? 'Updated' : 'Saved');
+  } else if (MODE_TAB[mode] === tab){ const [y,m] = date.split('-').map(Number); cur = { y, m:m-1 }; }
+  closeSheets(); render(); drawRecDot(); toast(wasEdit ? 'Updated' : 'Saved');
 };
 $('#del').onclick = async () => {
   if (!editing || !(await ask('Delete this entry?', 'Delete'))) return;
@@ -773,21 +984,101 @@ async function shareFile(name, text, type){
   return true;
 }
 async function backup(){
-  const payload = { app:'spends', version:2, exported:new Date().toISOString(), entries:db.entries, trips:db.trips, pms:db.pms, settings:{ fares:db.settings.fares } };
+  const payload = { app:'spends', version:4, exported:new Date().toISOString(), entries:db.entries, trips:db.trips, pms:db.pms, balances:db.balances, recurring:db.recurring, settings:{ fares:db.settings.fares, recDismissed:db.settings.recDismissed || [] } };
   const ok = await shareFile(`spends-backup-${today()}.json`, JSON.stringify(payload), 'application/json');
   if (ok){ db.settings.lastBackup = new Date().toISOString(); persist(); fillSettings(); render(); toast('Backup ready — save it to Files'); }
 }
 $('#exportJson').onclick = backup;
 $('#nudgeBackup').onclick = backup;
-$('#exportCsv').onclick = () => {
-  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
-  const rows = [['Date','Type','Category','Subcategory','Detail','Amount (INR)','Note']].concat(
-    [...db.entries].sort((a,b) => a.date.localeCompare(b.date)).map(e => {
-      if (isInv(e)){ const t = ITYPE[e.itype]; return [e.date,'Investment', t ? t.n : 'Other', '', e.itype === 'pms' ? (pmsById(e.pms)||{}).name : (e.iname||''), e.amt, '']; }
-      const c = CAT[e.cat] || CAT.misc, tr = tripById(e.trip);
-      return [e.date,'Expense', c.name, e.sub||'', tr ? `${tr.name} · ${e.tsub||''}` : '', e.amt, e.note||''];
-    }));
-  shareFile(`spends-${today()}.csv`, rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
+/* ---------- exports ---------- */
+const csvq = v => typeof v === 'number' ? String(v) : `"${String(v ?? '').replace(/"/g,'""')}"`;
+const toCsv = rows => rows.map(r => r.map(csvq).join(',')).join('\n');
+const fmtLong = s => toDate(s).toLocaleDateString('en-IN',{ day:'numeric', month:'short', year:'numeric' });
+let exKind = 'csv', exMode = 'month', wM = 0, wY = 0, years = [];
+
+function buildWheel(el, items, idx, onPick){
+  el.innerHTML = items.map(t => `<div>${t}</div>`).join('');
+  const mark = i => { [...el.children].forEach((c,j) => c.classList.toggle('on', j === i)); onPick(i); };
+  el.onscroll = () => mark(Math.max(0, Math.min(items.length-1, Math.round(el.scrollTop/36))));
+  [...el.children].forEach((d,i) => d.onclick = () => el.scrollTo({ top:i*36, behavior:'smooth' }));
+  mark(idx); el.scrollTop = idx*36;
+  requestAnimationFrame(() => { el.scrollTop = idx*36; });
+}
+function setWheel(y, m){
+  if (!years.includes(y)) return;
+  buildWheel($('#wMonth'), MONTHS, m, i => wM = i);
+  buildWheel($('#wYear'), years, years.indexOf(y), i => wY = i);
+}
+function setExMode(m){
+  exMode = m;
+  document.querySelectorAll('[data-exmode]').forEach(b => b.classList.toggle('on', b.dataset.exmode === m));
+  $('#exMonthBox').classList.toggle('hidden', m !== 'month');
+  $('#exRangeBox').classList.toggle('hidden', m !== 'range');
+}
+function openExport(kind){
+  exKind = kind;
+  $('#exTitle').textContent = kind === 'csv' ? 'Export spreadsheet' : 'Export balance sheet';
+  const n = new Date(), ys = db.entries.map(e => +String(e.date).slice(0,4)).filter(y => y > 1990);
+  years = []; for (let y = Math.min(n.getFullYear()-1, ...ys); y <= n.getFullYear(); y++) years.push(y);
+  $('#exFrom').value = monthStart(today()); $('#exTo').value = today();
+  closeSheets(); setExMode('month'); openSheet('#exportSheet');
+  setWheel(n.getFullYear(), n.getMonth());
+}
+document.querySelectorAll('[data-exmode]').forEach(b => b.onclick = () => setExMode(b.dataset.exmode));
+document.querySelectorAll('[data-exq]').forEach(b => b.onclick = () => {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + Number(b.dataset.exq));
+  setWheel(d.getFullYear(), d.getMonth());
+});
+$('#exportCsv').onclick = () => openExport('csv');
+$('#exportBs').onclick = () => openExport('bs');
+
+function exportEntries(from, to, label){
+  const list = db.entries.filter(e => e.date >= from && e.date <= to).sort((a,b) => a.date.localeCompare(b.date) || (a.ts||0)-(b.ts||0));
+  if (!list.length) return toast('Nothing logged in that period');
+  const rows = [['Date','Type','Category','Subcategory','Detail','Amount (INR)','Note']];
+  for (const e of list){
+    if (isFlow(e)) rows.push([e.date,'Inflow', e.sub||'', '', '', e.amt, e.note||'']);
+    else if (isInv(e)){ const t = ITYPE[e.itype]; rows.push([e.date,'Investment', t ? t.n : 'Other', '', e.itype === 'pms' ? (pmsById(e.pms)||{}).name : (e.iname||''), e.amt, '']); }
+    else { const c = CAT[e.cat] || CAT.misc, tr = tripById(e.trip); rows.push([e.date,'Expense', c.name, e.sub||'', tr ? `${tr.name} · ${e.tsub||''}` : '', e.amt, e.note||'']); }
+  }
+  const f = flows(from, to);
+  rows.push([], ['','Total spent','','','', round2(f.spent)], ['','Total invested','','','', round2(f.invested)], ['','Total inflow','','','', round2(f.inflow)]);
+  shareFile(`Spends ${label}.csv`, toCsv(rows), 'text/csv');
+}
+function exportBalanceSheet(from, to, label, monthKey){
+  const op = monthKey ? monthCalc(monthKey).opening : openingAt(from);
+  const f = flows(from, to), sp = round2(f.spent), inv = round2(f.invested), inf = round2(f.inflow);
+  const close = op === null ? null : round2(op + inf - sp - inv);
+  const rows = [
+    ['Spends · Balance sheet'],
+    ['Period', `${fmtLong(from)} to ${fmtLong(to)}`],
+    [],
+    ['Debit (money in)','Amount (INR)','Credit (money out)','Amount (INR)'],
+    ['Opening balance', op === null ? 'Not set' : op, 'Spent', sp],
+    ['Inflow', inf, 'Invested', inv],
+    ['', '', 'Expected closing balance', close === null ? 'Needs opening balance' : close],
+  ];
+  if (op !== null) rows.push(['Total', round2(op + inf), 'Total', round2(sp + inv + close)]);
+  if (monthKey){
+    const c = monthCalc(monthKey);
+    rows.push([]);
+    if (c.expOpening !== null) rows.push(['Expected opening', c.expOpening]);
+    if (c.expOpening !== null && c.actOpening !== null) rows.push(['Actual opening', c.actOpening], ['Opening difference (actual − expected)', round2(c.actOpening - c.expOpening)]);
+    if (c.actual !== null && close !== null) rows.push(['Actual closing', c.actual], ['Closing difference (actual − expected)', round2(c.actual - close)]);
+    if (rows[rows.length-1].length === 0) rows.pop();
+  }
+  shareFile(`Balance sheet ${label}.csv`, toCsv(rows), 'text/csv');
+}
+$('#exGo').onclick = () => {
+  if (exMode === 'month'){
+    const k = years[wY] + '-' + pad(wM+1), from = k + '-01', to = keyEnd(k), label = `${MONTHS[wM]} ${years[wY]}`;
+    if (exKind === 'csv') exportEntries(from, to, label); else exportBalanceSheet(from, to, label, k);
+  } else {
+    const from = $('#exFrom').value, to = $('#exTo').value;
+    if (!from || !to || to < from) return toast('Check the dates');
+    const label = `${from} to ${to}`;
+    if (exKind === 'csv') exportEntries(from, to, label); else exportBalanceSheet(from, to, label, null);
+  }
 };
 $('#importJson').onclick = () => $('#importFile').click();
 $('#importFile').addEventListener('change', async ev => {
@@ -799,15 +1090,200 @@ $('#importFile').addEventListener('change', async ev => {
     const fresh = data.entries.filter(e => e && e.id && !have.has(e.id) && typeof e.amt === 'number' && e.date);
     if (!(await ask(`Add ${fresh.length} entries from this backup? Existing entries are kept.`, 'Restore'))) return;
     db.entries.push(...fresh);
-    for (const [k, list] of [['trips', data.trips], ['pms', data.pms]]){
+    for (const [k, list] of [['trips', data.trips], ['pms', data.pms], ['recurring', data.recurring]]){
       if (!Array.isArray(list)) continue;
       const ids = new Set(db[k].map(x => x.id));
       db[k].push(...list.filter(x => x && x.id && !ids.has(x.id)));
     }
+    if (data.balances && typeof data.balances === 'object') for (const [k,v] of Object.entries(data.balances)) if (!db.balances[k] && v) db.balances[k] = v;
     if (data.settings && data.settings.fares) for (const [k,v] of Object.entries(data.settings.fares)) if (!db.settings.fares[k] && v > 0) db.settings.fares[k] = v;
     persist(); fillSettings(); render(); toast(`Restored ${fresh.length} entries`);
   }catch(e){ toast("That file isn't a Spends backup"); }
 });
+
+/* ---------- recurring ---------- */
+const nextKey = k => { let [y,m] = k.split('-').map(Number); m++; if (m > 12){ m = 1; y++; } return y+'-'+pad(m); };
+const nth = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+const shortMonth = k => new Date(+k.slice(0,4), +k.slice(5,7)-1, 1).toLocaleDateString('en-IN',{ month:'short' });
+function sig(e){
+  if (isInv(e)) return ['inv', e.itype, e.itype === 'pms' ? e.pms : (e.iname||'').trim().toLowerCase()].join('|');
+  if (isExp(e)) return ['exp', e.cat, e.sub||'', (e.note||'').trim().toLowerCase()].join('|');
+  return null;
+}
+function identifiable(e){
+  if (isInv(e)) return e.itype === 'pms' ? !!e.pms : !!(e.iname||'').trim();
+  if (!isExp(e) || e.sub === 'Trips') return false;
+  return !!(e.note||'').trim() || e.sub === 'Bills & subscriptions';
+}
+function recName(e){ const l = look(e), n = (e.note||'').trim(); return n && n !== l.title ? n : l.title; }
+function recKind(e){ const l = look(e), n = (e.note||'').trim(); return n && n !== l.title ? l.title + ' · ' : ''; }
+function template(e){ const t = { amt:e.amt, cat:e.cat }; for (const f of ['sub','note','itype','iname','pms']) if (e[f]) t[f] = e[f]; return t; }
+function suggestions(){
+  const now = today().slice(0,7), recent = new Set([now, prevKey(now), prevKey(prevKey(now))]);
+  const covered = new Set(db.recurring.map(r => r.sig)), dismissed = new Set(db.settings.recDismissed || []);
+  const groups = {};
+  for (const e of db.entries){ if (e.rec || !identifiable(e)) continue; const k = sig(e); (groups[k] = groups[k] || []).push(e); }
+  const out = [];
+  for (const [k, list] of Object.entries(groups)){
+    if (covered.has(k) || dismissed.has(k)) continue;
+    const byMonth = {}; for (const e of list) (byMonth[e.date.slice(0,7)] = byMonth[e.date.slice(0,7)] || []).push(e);
+    const months = Object.keys(byMonth).sort();
+    if (months.length < 2 || Object.values(byMonth).some(l => l.length > 2) || !recent.has(months[months.length-1])) continue;
+    const latest = [...list].sort(sortDesc)[0];
+    if (list.some(e => Math.abs(e.amt - latest.amt) > latest.amt*0.1 + 1)) continue;
+    const days = list.map(e => +e.date.slice(8)).sort((a,b) => a-b);
+    out.push({ sig:k, e:latest, months, day:days[Math.floor(days.length/2)] });
+  }
+  return out.sort((a,b) => b.months.length - a.months.length);
+}
+function addRule(e, day){
+  const k = sig(e), now = today().slice(0,7);
+  const latest = db.entries.filter(x => !x.rec && sig(x) === k).map(x => x.date.slice(0,7)).sort().pop() || prevKey(now);
+  const last = latest > prevKey(now) ? latest : prevKey(now);
+  db.recurring.push({ id:newId(), sig:k, t:template(e), day: day || +e.date.slice(8), last, paused:false });
+  const n = runRecurring(); if (n) setTimeout(() => toast(`Added ${n} for this month`), 1900);
+  render();
+}
+function runRecurring(){
+  const t = today(), now = t.slice(0,7); let added = 0;
+  for (const r of db.recurring){
+    if (r.paused) continue;
+    for (let k = nextKey(r.last); k <= now; k = nextKey(k)){
+      const d = k + '-' + pad(Math.min(r.day, +keyEnd(k).slice(8)));
+      if (d > t) break;
+      db.entries.push(Object.assign({ id:newId(), ts:Date.now() + added }, r.t, { date:d, rec:r.id }));
+      r.last = k; added++;
+    }
+  }
+  if (added) persist();
+  return added;
+}
+function ruleLine(r){ return `${money(r.t.amt)} · every month on the ${nth(r.day)}${r.paused ? ' · paused' : ''}`; }
+function drawRecDot(){
+  const n = suggestions().length;
+  $('#gearDot').classList.toggle('hidden', !n);
+  $('#recCount').innerHTML = n ? `<b>${n} suggested</b>` : (db.recurring.length ? db.recurring.length + ' active' : '');
+}
+function drawRecSheet(){
+  const sg = suggestions();
+  $('#recSugg').innerHTML = sg.length ? '<h2 class="sec-h">Looks recurring</h2>' + sg.map(x => {
+    const l = look(x.e);
+    return `<div class="sugg"><div class="row"><span class="em" style="background:${l.color}22">${l.e}</span>
+      <span class="row-main"><div class="row-title">${esc(recName(x.e))}</div><div class="row-note">${esc(recKind(x.e))}${money(x.e.amt)} · seen in ${x.months.slice(-3).map(shortMonth).join(', ')}</div></span></div>
+      <div class="sugg-btns"><button data-sno="${esc(x.sig)}">Not recurring</button><button class="go" data-sadd="${esc(x.sig)}">Add monthly</button></div></div>`;
+  }).join('') : '';
+  const rules = [...db.recurring].sort((a,b) => a.day - b.day);
+  $('#recList').innerHTML = '<h2 class="sec-h">Active</h2>' + (rules.length ? '<div class="rows">' + rules.map(r => {
+    const l = look(r.t);
+    return `<button class="row ${r.paused ? 'paused' : ''}" data-rule="${esc(r.id)}"><span class="em" style="background:${l.color}22">${l.e}</span>
+      <span class="row-main"><div class="row-title">${esc(recName(r.t))}</div><div class="row-note">${ruleLine(r)}</div></span><span class="chev">›</span></button>`;
+  }).join('') + '</div>' : '<div class="empty">Nothing recurring yet.</div>');
+}
+function openRec(){ closeSheets(); drawRecSheet(); openSheet('#recSheet'); }
+$('#openRec').onclick = openRec;
+$('#recSugg').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-sadd]'), n = ev.target.closest('[data-sno]');
+  if (a){ const x = suggestions().find(s => s.sig === a.dataset.sadd); if (x){ addRule(x.e, x.day); persist(); toast('Added — repeats monthly'); } }
+  else if (n){ (db.settings.recDismissed = db.settings.recDismissed || []).push(n.dataset.sno); persist(); toast('Won’t suggest again'); }
+  else return;
+  drawRecSheet(); drawRecDot(); render();
+});
+let editRule = null;
+$('#recList').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-rule]'); if (!b) return;
+  editRule = db.recurring.find(r => r.id === b.dataset.rule); if (!editRule) return;
+  $('#reTitle').textContent = recName(editRule.t);
+  $('#reAmt').value = editRule.t.amt; $('#reDay').value = editRule.day;
+  $('#rePause').textContent = editRule.paused ? 'Resume' : 'Pause';
+  closeSheets(); openSheet('#recEdit');
+});
+$('#reBack').onclick = openRec;
+$('#reSave').onclick = () => {
+  const a = parseAmt($('#reAmt').value), d = parseInt($('#reDay').value, 10);
+  if (!(a > 0)) return toast('Enter an amount');
+  if (!(d >= 1 && d <= 31)) return toast('Day must be 1–31');
+  editRule.t.amt = a; editRule.day = d; persist(); toast('Saved'); openRec();
+};
+$('#rePause').onclick = () => {
+  editRule.paused = !editRule.paused;
+  if (!editRule.paused && editRule.last < prevKey(today().slice(0,7))) editRule.last = prevKey(today().slice(0,7));
+  persist(); if (runRecurring()) render(); toast(editRule.paused ? 'Paused' : 'Resumed'); openRec();
+};
+$('#reDel').onclick = async () => {
+  if (!(await ask('Delete this recurring entry? Past entries stay.', 'Delete'))) return;
+  db.recurring = db.recurring.filter(r => r !== editRule); persist(); drawRecDot(); toast('Deleted'); openRec();
+};
+// "Repeat monthly" on an existing entry
+function drawRepeat(){
+  const b = $('#repeatBtn'), e = editing;
+  const ok = e && (isExp(e) || isInv(e)) && e.sub !== 'Trips';
+  b.classList.toggle('hidden', !ok);
+  if (!ok) return;
+  const rule = db.recurring.find(r => r.id === e.rec || r.sig === sig(e));
+  b.textContent = rule ? `↻ Recurring · on the ${nth(rule.day)} · Manage` : '↻ Repeat monthly';
+  b.dataset.mode = rule ? 'manage' : 'add';
+}
+$('#repeatBtn').onclick = () => {
+  if ($('#repeatBtn').dataset.mode === 'manage') return openRec();
+  addRule(editing); persist(); drawRepeat(); drawRecDot();
+  toast(`Repeats monthly on the ${nth(+editing.date.slice(8))}`);
+};
+// hints in the add sheet
+function drawRecHints(){
+  const sg = editing ? [] : suggestions();
+  const exp = mode === 'exp' && selCat ? sg.filter(x => x.e.cat === selCat && (!selSub || x.e.sub === selSub)) : [];
+  const inv = mode === 'inv' && selType ? sg.filter(x => x.e.itype === selType) : [];
+  const fill = (el, list) => {
+    el.classList.toggle('hidden', !list.length);
+    if (list.length) el.innerHTML = `💡 <b>${list.length === 1 ? esc(recName(list[0].e)) + ' looks monthly' : list.length + ' look monthly'}</b> · make ${list.length === 1 ? 'it' : 'them'} recurring ›`;
+  };
+  fill($('#recHint'), exp); fill($('#recHintInv'), inv);
+}
+$('#recHint').onclick = $('#recHintInv').onclick = openRec;
+
+/* ---------- search ---------- */
+let qFilter = 'all';
+const QF = [ ['all','All'], ['exp','Expenses'], ['inv','Investments'], ['flow','Inflow'] ];
+function entryText(e){
+  const l = look(e), d = toDate(e.date), tr = tripById(e.trip);
+  const parts = [l.title, l.sub, e.note, e.sub, e.tsub, e.iname, MONTHS[d.getMonth()], String(d.getFullYear()), fmtDay(e.date)];
+  if (isExp(e)) parts.push((CAT[e.cat]||{}).name, 'expense');
+  if (isInv(e)) parts.push((ITYPE[e.itype]||{}).n, (pmsById(e.pms)||{}).name, 'investment');
+  if (isFlow(e)) parts.push('inflow income');
+  if (tr) parts.push(tr.name, 'trip');
+  if (e.rec) parts.push('recurring');
+  return parts.filter(Boolean).join(' ').toLowerCase();
+}
+function runSearch(){
+  const q = $('#q').value.trim().toLowerCase();
+  $('#qf').innerHTML = QF.map(([k,n]) => chip('data-qf', k, n, qFilter === k)).join('');
+  let list = db.entries.filter(e => qFilter === 'all' || (qFilter === 'exp' && isExp(e)) || (qFilter === 'inv' && isInv(e)) || (qFilter === 'flow' && isFlow(e)));
+  if (q){
+    const terms = q.split(/\s+/);
+    list = list.filter(e => { const txt = entryText(e); return terms.every(t => {
+      const n = t.replace(/[₹,]/g,'');
+      return /^\d+(\.\d+)?$/.test(n) ? (String(e.amt).startsWith(n) || txt.includes(n)) : txt.includes(t);
+    }); });
+  }
+  list.sort(sortDesc);
+  if (!q) list = list.slice(0, 30);
+  const tot = { exp:0, inv:0, flow:0 };
+  for (const e of list) tot[isFlow(e) ? 'flow' : isInv(e) ? 'inv' : 'exp'] += e.amt;
+  const parts = [tot.exp && 'Spent ' + money(tot.exp), tot.inv && 'Invested ' + money(tot.inv), tot.flow && 'Inflow ' + money(tot.flow)].filter(Boolean);
+  $('#qsum').textContent = !q ? 'Recent entries' : list.length ? `${list.length} result${list.length > 1 ? 's' : ''}${parts.length ? ' · ' + parts.join(' · ') : ''}` : '';
+  if (q && !list.length){ $('#qres').innerHTML = '<div class="empty">No matches.</div>'; return; }
+  const g = {}; for (const e of list) (g[e.date.slice(0,7)] = g[e.date.slice(0,7)] || []).push(e);
+  $('#qres').innerHTML = Object.keys(g).map(k => `<div class="mh"><span>${MONTHS[+k.slice(5)-1]} ${k.slice(0,4)}</span><span>${g[k].length}</span></div>` + rowsHTML(g[k], true)).join('');
+}
+let qT;
+$('#q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(runSearch, 120); });
+$('#qf').addEventListener('click', ev => { const b = ev.target.closest('[data-qf]'); if (b){ qFilter = b.dataset.qf; runSearch(); } });
+$('#qres').addEventListener('click', ev => {
+  const r = ev.target.closest('[data-id]'); if (!r) return;
+  const e = db.entries.find(x => x.id === r.dataset.id); if (!e) return;
+  closeSheets(); setTimeout(() => openAdd(e), 60);
+});
+$('#openSearch').onclick = () => { qFilter = 'all'; runSearch(); openSheet('#searchSheet'); $('#q').focus(); };
 
 /* ---------- open straight to Add expense ---------- */
 function quickAdd(){
@@ -817,10 +1293,16 @@ function quickAdd(){
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = Date.now();
-  else if (hiddenAt && Date.now() - hiddenAt > 30000){ if (selDay > today()) selDay = today(); quickAdd(); }
+  else if (hiddenAt && Date.now() - hiddenAt > 30000){
+    if (selDay > today()) selDay = today();
+    const n = runRecurring(); render(); drawRecDot(); if (n) toast(`Added ${n} recurring entr${n > 1 ? 'ies' : 'y'}`);
+    quickAdd();
+  }
 });
 
-render();
+const recAdded = runRecurring();
+render(); drawRecDot();
+if (recAdded) toast(`Added ${recAdded} recurring entr${recAdded > 1 ? 'ies' : 'y'}`);
 quickAdd();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
