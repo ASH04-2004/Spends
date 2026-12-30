@@ -38,7 +38,7 @@ All paths are **relative** (`./`, `sw.js`, `icon-180.png`). Keep them relative: 
 
 ### Rule 2: always bump the service-worker cache version
 `sw.js` is cache-first. If `index.html` changes but `sw.js` doesn't, **the iPhone keeps showing the old version**.
-Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js` to the next number (current: **`spends-v4`**) and give the owner both files.
+Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js` to the next number (current: **`spends-v8`**) and give the owner both files.
 
 ## 4. Data model (as stored in `spends.v1`)
 
@@ -47,13 +47,23 @@ Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js
   entries: [Entry],
   trips:   [{ id, name, start:'YYYY-MM-DD', end:'YYYY-MM-DD' }],
   pms:     [{ id, name }],               // Portfolio Management Services the owner invests through
+  balances: { 'YYYY-MM': { opening?: number, actual?: number, notedOpen?: true, notedClose?: true } },
+            // opening = ACTUAL opening typed by owner; actual = actual closing; noted* = owner checked a mismatch
+  recurring: [{ id, sig, t:{amt,cat,sub?,note?,itype?,iname?,pms?}, day:1-31, last:'YYYY-MM', paused:boolean }],
   settings: {
     fares: { Auto?: number, Metro?: number, Local?: number },   // quick-add fares; 0/absent = no button
     lastBackup: ISOString | null,
-    autoAdd?: boolean                    // open straight to the add sheet
+    autoAdd?: boolean,                   // open straight to the add sheet
+    recDismissed?: [sig]                 // suggestions the owner said are not recurring
   }
 }
 ```
+
+**Recurring** (owner asked that the app detect these itself):
+- `runRecurring()` runs on launch and on return to the app. For each non-paused rule it adds one entry per month after `last`, up to the current month, on `day` (clamped to month end, and only once that date has arrived). Added entries carry `rec: ruleId`, and `last` advances. It never backfills months before a rule was created: `addRule` sets `last` to the later of the newest matching entry's month or the previous month.
+- `sig(e)` identifies "the same thing": expense → `exp|cat|sub|note(lowercased)`; investment → `inv|itype|iname or pms id`.
+- `suggestions()`: groups non-recurring entries that are *identifiable* (expense with a note, or Bills & subscriptions; investment with a name or PMS; never Trips or inflow). It suggests a group seen in **2+ different months**, with **no month having more than 2**, the latest within the last 3 months, all amounts within ±10% of the latest, and not already a rule or dismissed. The suggested day is the median day-of-month.
+- UI: an orange dot on ⚙︎ when suggestions exist; Settings → *Recurring* sheet (Looks recurring: Add monthly / Not recurring; Active: tap to edit amount or day, pause or resume, delete); a 💡 hint in the add sheet when the chosen category/type has suggestions; and in Edit entry, a *↻ Repeat monthly* button (or *Recurring · Manage* if it already is one).
 
 **Every Entry:** `id` (string, unique), `amt` (number, rupees, ≤2 decimals), `date` (`'YYYY-MM-DD'`, **local** date: never use `toISOString()` for "today"), `ts` (ms timestamp at creation, used for sort order).
 
@@ -62,11 +72,15 @@ Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js
 - `note`: string (optional; **required when misc/Other**, where it *is* the description).
 - If `sub === 'Trips'`: `trip` (trip id) and `tsub` ∈ `Travel | Stay | Food | Shopping | Activities`.
 
+**Inflow entry:** `cat: 'inflow'`, `sub` ∈ `Salary | Paid back | Refund | Other`, `note` (required when Other). Inflows are neither expenses nor investments: expense views filter with `isExp(e)` (= `cat` is one of the 4 expense categories), never with `!isInv(e)`.
+
 **Investment entry:** `cat: 'invest'`, `itype` ∈ `stocks | mf | pms`; `iname` (optional free-text stock/fund name, for stocks/mf); `pms` (pms id, for pms). PMS names are stored once in `pms[]`, so renaming updates all past entries.
 
 **Legacy data handled in `load()`:** `cat:'household'` → `misc/Household`; travel `sub:'Commute'` → `null`; invest entries with no `itype` display as "Other"; old `settings.commute` is ignored.
 
-**Backup file** (`spends-backup-YYYY-MM-DD.json`): `{ app:'spends', version:2, exported, entries, trips, pms, settings:{fares} }`. CSV export is for reading only, not restorable.
+**Balance maths** (`monthCalc(key)`): *Expected opening* = previous month's closing (its actual closing if entered, else its expected closing), available only from the month after the earliest month with any balance entered (so the first month has none). *Opening used* = actual opening if entered, else expected opening. *Expected closing* = opening used + inflow − spent − invested. Because each month starts from the actual figure when the owner enters one, an unexplained mismatch stays confined to its own month and never carries forward (an explicit owner requirement). `openingAt(date)` gives the balance at the start of any day, for date-range exports.
+
+**Backup file** (`spends-backup-YYYY-MM-DD.json`): `{ app:'spends', version:4, exported, entries, trips, pms, balances, recurring, settings:{fares, recDismissed} }`. Backups go to the owner's iCloud Drive, **never to GitHub** (the repo is public). Restore merges entries, trips, pms and recurring by id, and balances only for months not already present. CSV exports are for reading only, not restorable.
 
 ## 5. Categories and emojis (chosen by the owner; don't change them unasked)
 
@@ -74,17 +88,21 @@ Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js
 - Misc sub-types: 🛍️ Shopping · 💳 Bills & subscriptions · 🧴 Personal care · 🏠 Household · ✈️ Trips · 🏋️ Health & fitness · 🎁 Gifts · 📝 Other
 - Inside a trip: ✈️ Travel · 🏨 Stay · 🍽️ Food · 🛍️ Shopping · 🏄 Activities
 - Investments: 📈 Stocks · 🏦 Mutual funds · 🧑‍💼 PMS
+- Inflow: 💰 Salary · 🤝 Paid back · 🔁 Refund · 📝 Other (picked by Claude, not yet confirmed by the owner)
 
 These are defined in the `MISC_SUBS`, `CATS`, `TRIP_SUBS`, `INV_TYPES` arrays near the top of the script.
 
 ## 6. How the UI works
 
-- Top tabs: **Expenses** (default on open) | **Investments**. ⚙︎ opens Settings.
+- Top tabs: **Expenses** (default on open) | **Investments** | **Balance**. ⚙︎ opens Settings. The + button adds whatever the active tab is about (expense / investment / inflow).
 - **Expenses → Today** (default): shows one day's spend and entries. ‹ › moves day by day, **bounded to the 1st of the current month and today**. Quick-add buttons for Auto/Metro/Local appear here (only on today, only if a fare is set).
 - **Expenses → Monthly:** ‹ › moves between months (no future months). Shows the month total, breakdown by category (bars, with sub-type splits for Travel/Outings/Misc), a **Trips** section (card per trip: dates, total, split by trip sub-type; tap to edit or delete the trip), then a **Days** list; tapping a day opens that day's view with "‹ All of <Month>" to go back, and day arrows bounded to that month.
 - **Investments:** monthly only, with ‹ › months. Total, breakdown by type with each stock/fund/PMS name listed, then entries by day.
+- **Balance:** monthly with ‹ ›. The card shows *Expected opening* (from the 2nd month on), an editable *Actual opening* (called *Opening balance* in the first month), + Inflow, − Spent, − Invested, = *Expected closing*, and an editable *Actual closing*. Each pair shows "Matches ✓" (within ₹1) or the difference; tapping a difference marks it "checked" (greyed, kept as history). Changing the number clears the checked flag. Owner's routine: actual opening on the 1st of each month, actual closing on the last night. Below the card: that month's inflow entries.
+- **Search** (magnifier in the header): searches title, note, category, sub-type, trip, investment type/name, PMS name, inflow type, month name, year, date text and amount (numbers match amounts by prefix). Multiple words must all match. Filter chips: All / Expenses / Investments / Inflow. Results are grouped by month with totals (Spent / Invested / Inflow). Tap a result to edit it. With an empty query it shows the 30 most recent entries.
+- **Month-end backup prompt:** after the owner enters a month's *Actual closing*, the app asks "<Month> closed. Back up your data now?".
 - **+ button:** adds an expense or an investment depending on the active tab. Tap any entry to edit or delete it.
-- **Settings:** *Open straight to Add expense* toggle (`settings.autoAdd`; on launch, or on return after 30s+ in background, it jumps to Expenses → Today and opens the add sheet), Auto/Metro/Local fares, Back up data, Restore from backup, Export CSV.
+- **Settings:** *Open straight to Add expense* toggle (`settings.autoAdd`; on launch, or on return after 30s+ in background, it jumps to Expenses → Today and opens the add sheet), Auto/Metro/Local fares, Back up data, Restore from backup, **Export spreadsheet** and **Export balance sheet**. Both open an export sheet: *Month* (This month / Last month chips plus an iOS-style scroll wheel of month and year) or *Date range* (one continuous From–To). The spreadsheet lists every entry (Expense / Investment / Inflow) plus totals. The balance sheet is a two-sided account: Debit (money in) = Opening balance + Inflow; Credit (money out) = Spent + Invested + Expected closing balance; both totals equal. For a whole month it adds Actual in bank and the difference. Files are shared via the iOS share sheet as `Spends <period>.csv` / `Balance sheet <period>.csv`.
 - PMS add and rename happen inside the Add-investment sheet (`＋ Add PMS`, `✎ Rename`), not in Settings.
 - Backup reminder banner appears when there's no backup for 30+ days.
 
