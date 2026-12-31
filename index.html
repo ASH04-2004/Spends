@@ -16,12 +16,12 @@
 <style>
 :root{
   --bg:#f6f4ef; --card:#ffffff; --ink:#1c1c1e; --muted:#7a7770; --line:#e7e3da;
-  --accent:#e0592a; --accent-ink:#fff; --danger:#d23b3b; --chip:#efebe3; --inv:#14a38b;
+  --accent:#e0592a; --accent-ink:#fff; --tog-off:#d6d1c6; --danger:#d23b3b; --chip:#efebe3; --inv:#14a38b;
   --radius:18px;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#121314; --card:#1d1e20; --ink:#f2f1ee; --muted:#9a978f; --line:#2c2d30;
-         --accent:#ff7a45; --chip:#2a2b2e; }
+         --accent:#ff7a45; --chip:#2a2b2e; --tog-off:#45464b; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);
@@ -53,8 +53,8 @@ main{padding:0 16px;max-width:560px;margin:0 auto}
 .label{color:var(--muted);font-size:14px}
 .big{font-size:44px;font-weight:700;letter-spacing:-1px;margin:2px 0 0;font-variant-numeric:tabular-nums}
 
-.quick-row{display:flex;gap:8px;margin-bottom:12px}
-.quick{flex:1;padding:13px 6px;border-radius:14px;background:var(--chip);font-weight:600;font-size:15px}
+.quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.quick{flex:1 1 30%;white-space:nowrap;padding:13px 6px;border-radius:14px;background:var(--chip);font-weight:600;font-size:15px}
 .quick:active{transform:scale(.98)}
 .nudge{background:var(--card);border:1px dashed var(--accent);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
 .nudge button{color:var(--accent);font-weight:600;padding:0}
@@ -137,7 +137,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .set-group .field + .field{border-top:1px solid var(--line)}
 .set-btn{display:block;width:100%;text-align:left;padding:14px;font-weight:500}
 .set-btn + .set-btn,.field + .set-btn{border-top:1px solid var(--line)}
-.tog{appearance:none;-webkit-appearance:none;flex:none!important;width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;transition:background .2s;cursor:pointer}
+.tog{appearance:none;-webkit-appearance:none;flex:none!important;width:51px;height:31px;border-radius:16px;background:var(--tog-off);position:relative;transition:background .2s;cursor:pointer}
 .tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .tog:checked{background:#34c759}.tog:checked::after{transform:translateX(20px)}
 .set-btn.acc{color:var(--accent);font-weight:600}
@@ -182,6 +182,27 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .sugg-btns button{flex:1;padding:10px;border-radius:12px;font-weight:600;font-size:14px;background:var(--chip)}
 .sugg-btns .go{background:var(--accent);color:var(--accent-ink)}
 .paused{opacity:.5}
+.chips.opt{padding-top:12px;border-top:1px solid var(--line)}
+.dlist{background:var(--card);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
+.dlist .lh,.dlist .dvd{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 14px 6px;background:var(--bg)}
+.dlist .dvd{border-top:6px solid var(--bg)}
+.dr{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 4px;background:var(--card);border-top:1px solid var(--line)}
+.dr.off .row-title{color:var(--muted)}
+.dr.off .em{opacity:.45}
+.hdl{width:34px;height:40px;display:grid;place-items:center;color:var(--muted);font-size:20px;touch-action:none;cursor:grab;flex:none}
+.dr.dragging{position:fixed;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.35);border-radius:14px;pointer-events:none;opacity:.97}
+.ph{background:var(--chip);border-top:1px solid var(--line)}
+.dr .chev{padding:8px 4px 8px 8px}
+.tog.sm{width:44px;height:27px}.tog.sm::after{width:23px;height:23px}.tog.sm:checked::after{transform:translateX(17px)}
+.emo{width:2.6em!important;flex:none!important;text-align:center!important;font-size:20px!important;background:var(--chip)!important;border-radius:10px;padding:4px 0}
+.field select{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;text-align:right;outline:none;flex:1;-webkit-appearance:none;appearance:none;direction:rtl}
+.orow{gap:10px}
+.orow input[data-oname]{text-align:left}
+.orow .x{color:var(--danger);font-size:16px;padding:4px 6px;flex:none}
+.qrow{gap:12px}
+.qbtn{flex:1;text-align:left;padding:2px 0}
+.qbtn b{color:var(--ink)}
+.qbtn span{display:block;font-size:13px;color:var(--muted)}
 .dlg{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(0,0,0,.4);padding:24px}
 .dlg.on{display:grid}
 .dlg-box{background:var(--card);border-radius:18px;padding:20px;max-width:320px;width:100%;text-align:center}
@@ -245,7 +266,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 
   <div id="expBox">
     <div id="catGrid" class="cat-grid four"></div>
-    <div id="subRow" class="chips"></div>
+    <div id="miscRow" class="chips"></div>
+  <div id="subRow" class="chips"></div>
     <button id="recHint" class="hint hidden"></button>
     <div id="tripBox" class="hidden">
       <div class="mini-h">Which trip?</div>
@@ -305,12 +327,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   <p class="fine">Each time you open the app, the add screen is ready.</p>
 
   <div class="set-group">
+    <button id="openCats" class="set-btn">Categories<span class="cnt">›</span></button>
+    <button id="openQuick" class="set-btn">Quick-add buttons<span id="quickCount" class="cnt"></span></button>
     <button id="openRec" class="set-btn">Recurring<span id="recCount" class="cnt"></span></button>
   </div>
-
-  <h2 class="sec-h">Usual fares</h2>
-  <div class="set-group" id="fareList"></div>
-  <p class="fine">Set a fare and a one-tap button for it appears on Today.</p>
 
   <div class="set-group">
     <button id="exportJson" class="set-btn">Back up data</button>
@@ -349,6 +369,50 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   <button id="reDel" class="danger">Delete recurring</button>
 </div>
 
+<!-- Categories -->
+<div id="catSheet" class="sheet tall" role="dialog" aria-labelledby="catTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="catTitle">Categories</h3><button class="text-btn" data-close>Done</button></div>
+  <div id="catList" class="dlist"></div>
+  <h2 class="sec-h">New category</h2>
+  <div class="set-group"><div class="field"><input id="ncEmoji" class="emo" placeholder="🙂" maxlength="8" aria-label="Emoji"><input id="ncName" placeholder="Name" maxlength="30" style="text-align:left"><button id="ncAdd" class="text-btn">Add</button></div></div>
+</div>
+<div id="catEdit" class="sheet tall" role="dialog" aria-labelledby="ceTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="ceTitle">Category</h3><button id="ceBack" class="text-btn">Done</button></div>
+  <div class="set-group">
+    <label class="field">Name<input id="ceName" maxlength="30"></label>
+    <label class="field">Emoji<input id="ceEmoji" class="emo" maxlength="8"></label>
+  </div>
+  <div id="ceOptsBox">
+    <h2 class="sec-h">Options</h2>
+    <div id="ceOpts" class="set-group"></div>
+    <div class="set-group"><div class="field"><input id="noName" placeholder="New option" maxlength="30" style="text-align:left"><button id="noAdd" class="text-btn">Add</button></div></div>
+  </div>
+  <button id="ceDel" class="danger">Delete category</button>
+</div>
+
+<!-- Quick-add buttons -->
+<div id="quickSheet" class="sheet tall" role="dialog" aria-labelledby="qsTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="qsTitle">Quick-add buttons</h3><button class="text-btn" data-close>Done</button></div>
+  <div id="qaList"></div>
+  <div class="set-group"><button id="qaNew" class="set-btn acc">＋ Add quick button</button></div>
+</div>
+<div id="qaEdit" class="sheet" role="dialog" aria-labelledby="qaTitle">
+  <div class="grab"></div>
+  <div class="sheet-head"><h3 id="qaTitle">Quick button</h3><button id="qaBack" class="text-btn">Cancel</button></div>
+  <div class="set-group">
+    <label class="field">Name<input id="qaName" maxlength="20" placeholder="e.g. Metro"></label>
+    <label class="field">Amount (₹)<input id="qaAmt" inputmode="decimal" placeholder="0"></label>
+    <label class="field">Category<select id="qaCat"></select></label>
+    <label class="field" id="qaOptRow">Option<select id="qaOpt"></select></label>
+    <label class="field">Note<input id="qaNote" maxlength="40" placeholder="Optional"></label>
+  </div>
+  <button id="qaSave" class="primary">Save</button>
+  <button id="qaDel" class="danger">Delete button</button>
+</div>
+
 <!-- Export -->
 <div id="exportSheet" class="sheet" role="dialog" aria-labelledby="exTitle">
   <div class="grab"></div>
@@ -373,18 +437,33 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 'use strict';
 const KEY = 'spends.v1';
 
-/* ---------- categories ---------- */
-const MISC_SUBS = [
-  { n:'Shopping', e:'🛍️' }, { n:'Bills & subscriptions', e:'💳' }, { n:'Personal care', e:'🧴' },
-  { n:'Household', e:'🏠' }, { n:'Trips', e:'✈️' }, { n:'Health & fitness', e:'🏋️' },
-  { n:'Gifts', e:'🎁' }, { n:'Other', e:'📝' },
+/* ---------- categories ----------
+   Defaults only. Each phone keeps its own editable copy in db.cats (order, names, emoji, options, hidden flags),
+   plus db.settings.top (ids of the up-to-3 main tiles). Everything else shows inside the Misc tile. */
+const DEFAULT_CATS = [
+  { id:'travel',    name:'Travel',            e:'🚇', color:'#3b82f6', opts:['Auto/Cab','Metro','Local'] },
+  { id:'food',      name:'Food',              e:'🍕', color:'#f59e0b', opts:[] },
+  { id:'outings',   name:'Outings',           e:'🪩', color:'#ec4899', opts:['Food','Fun & activities','Concerts & events'] },
+  { id:'shopping',  name:'Shopping',          e:'🛍️', color:'#f97316', opts:[] },
+  { id:'bills',     name:'Bills & utilities', e:'💳', color:'#eab308', opts:['Electricity','Gas bill','Internet','Phone recharge','Subscriptions','Maintenance','Other'] },
+  { id:'personal',  name:'Personal care',     e:'🧴', color:'#d946ef', opts:[] },
+  { id:'household', name:'Household',         e:'🏠', color:'#10b981', opts:['Groceries','Fruits & vegetables','Other'] },
+  { id:'medical',   name:'Medical',           e:'🩺', color:'#ef4444', opts:['Doctor consultation','Medicines'] },
+  { id:'trips',     name:'Trips',             e:'✈️', color:'#0ea5e9', opts:[], kind:'trips' },
+  { id:'health',    name:'Health & fitness',  e:'🏋️', color:'#22c55e', opts:[] },
+  { id:'gifts',     name:'Gifts',             e:'🎁', color:'#f43f5e', opts:[] },
+  { id:'househelp', name:'House help',        e:'🧹', color:'#14b8a6', opts:['Maid','Cook','Car cleaner','Cleaning service apps'] },
+  { id:'insurance', name:'Insurance',         e:'🛡️', color:'#6366f1', opts:['Health','Life','Car','Other'] },
+  { id:'vehicle',   name:'Vehicle',           e:'🚗', color:'#64748b', opts:['Petrol','Service & repairs','Parking','FASTag'] },
+  { id:'festivals', name:'Festivals & puja',  e:'🪔', color:'#fb923c', opts:['Puja items','Donations'] },
+  { id:'other',     name:'Other',             e:'📝', color:'#8b5cf6', opts:[], kind:'other' },
 ];
-const CATS = [
-  { id:'travel',  name:'Travel',  e:'🚇', color:'#3b82f6', subs:[{ n:'Auto' }, { n:'Metro' }, { n:'Local' }] },
-  { id:'food',    name:'Food',    e:'🍕', color:'#f59e0b', subs:[] },
-  { id:'outings', name:'Outings', e:'🪩', color:'#ec4899', subs:[{ n:'Food' }, { n:'Fun & activities' }, { n:'Concerts & events' }] },
-  { id:'misc',    name:'Misc',    e:'🧾', color:'#8b5cf6', subs:MISC_SUBS },
-];
+const DEFAULT_TOP = ['travel','food','outings'];
+const PALETTE = ['#3b82f6','#f59e0b','#ec4899','#10b981','#8b5cf6','#ef4444','#0ea5e9','#f97316','#14b8a6','#6366f1','#84cc16','#d946ef'];
+const MISC_COLOR = '#8b5cf6';
+const OLD_MISC = { 'Shopping':'shopping', 'Bills & subscriptions':'bills', 'Personal care':'personal', 'Household':'household',
+  'Trips':'trips', 'Health & fitness':'health', 'Gifts':'gifts', 'Other':'other' };
+const seedCat = c => ({ id:c.id, name:c.name, e:c.e, color:c.color, opts:c.opts.map(n => ({ n })), ...(c.kind ? { kind:c.kind } : {}) });
 const TRIP_SUBS = [ { n:'Travel', e:'✈️' }, { n:'Stay', e:'🏨' }, { n:'Food', e:'🍽️' }, { n:'Shopping', e:'🛍️' }, { n:'Activities', e:'🏄' } ];
 const INV_TYPES = [
   { id:'stocks', n:'Stocks',       e:'📈', color:'#14a38b', ph:'Which stock?' },
@@ -393,19 +472,36 @@ const INV_TYPES = [
 ];
 const INFLOW_TYPES = [ { n:'Salary', e:'💰' }, { n:'Paid back', e:'🤝' }, { n:'Refund', e:'🔁' }, { n:'Other', e:'📝' } ];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const FLOW = Object.fromEntries(INFLOW_TYPES.map(t => [t.n, t]));
-const MISC = Object.fromEntries(MISC_SUBS.map(s => [s.n, s]));
 const TSUB = Object.fromEntries(TRIP_SUBS.map(s => [s.n, s]));
 const ITYPE = Object.fromEntries(INV_TYPES.map(t => [t.id, t]));
 const $ = s => document.querySelector(s);
 const isInv = e => e.cat === 'invest';
 const isFlow = e => e.cat === 'inflow';
-const isExp = e => !!CAT[e.cat];
+const isExp = e => !isInv(e) && !isFlow(e);
+// older data shapes → current (used on load and on restore)
+function migrateEntry(e){
+  if (!e || typeof e !== 'object') return e;
+  if (e.cat === 'misc'){ e.cat = OLD_MISC[e.sub] || 'other'; e.sub = null; }
+  if (e.cat === 'travel'){ if (e.sub === 'Auto') e.sub = 'Auto/Cab'; else if (e.sub === 'Commute') e.sub = null; }
+  return e;
+}
+function migrateSig(sg){
+  const p = String(sg).split('|');
+  if (p[0] === 'exp' && p[1] === 'misc') return ['exp', OLD_MISC[p[2]] || 'other', '', p.slice(3).join('|')].join('|');
+  if (p[0] === 'exp' && p[1] === 'travel' && p[2] === 'Auto') p[2] = 'Auto/Cab';
+  return p.join('|');
+}
+function faresToQuick(f){
+  const out = [];
+  for (const [old, opt] of [['Auto','Auto/Cab'], ['Metro','Metro'], ['Local','Local']])
+    if (f && f[old] > 0) out.push({ id:'q' + old, name:old, amt:f[old], cat:'travel', sub:opt, on:true });
+  return out;
+}
 
 /* ---------- storage (on this phone only) ---------- */
 function load(){
-  const d = { entries:[], trips:[], pms:[], balances:{}, recurring:[], settings:{ fares:{}, lastBackup:null } };
+  const d = { entries:[], trips:[], pms:[], balances:{}, recurring:[], cats:null, settings:{ lastBackup:null } };
   let r = null;
   try{ r = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
   if (r && Array.isArray(r.entries)){
@@ -414,18 +510,30 @@ function load(){
     if (Array.isArray(r.pms)) d.pms = r.pms;
     if (r.balances && typeof r.balances === 'object') d.balances = r.balances;
     if (Array.isArray(r.recurring)) d.recurring = r.recurring;
+    if (Array.isArray(r.cats)) d.cats = r.cats;
     Object.assign(d.settings, r.settings || {});
-    if (!d.settings.fares || typeof d.settings.fares !== 'object') d.settings.fares = {};
   }
-  for (const e of d.entries){                       // older versions
-    if (e.cat === 'household'){ e.cat = 'misc'; e.sub = 'Household'; }
-    if (e.cat === 'travel' && e.sub === 'Commute') e.sub = null;
+  for (const e of d.entries) migrateEntry(e);
+  for (const x of d.recurring){ migrateEntry(x.t); x.sig = sig(x.t); }
+  if (Array.isArray(d.settings.recDismissed)) d.settings.recDismissed = d.settings.recDismissed.map(migrateSig);
+  if (!d.cats) d.cats = DEFAULT_CATS.map(seedCat);
+  else {
+    const removed = d.settings.removedCats || [];
+    for (const c of DEFAULT_CATS) if (!d.cats.some(x => x.id === c.id) && !removed.includes(c.id)) d.cats.push(seedCat(c));
   }
+  if (!Array.isArray(d.settings.top)) d.settings.top = DEFAULT_TOP.slice();
+  if (!Array.isArray(d.settings.quick)) d.settings.quick = faresToQuick(d.settings.fares);
+  delete d.settings.fares;
   return d;
 }
 let db = load();
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('Could not save on this phone'); } }
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+const catById = id => db.cats.find(c => c.id === id);
+const catOf = e => catById(e.cat) || { id:e.cat, name:String(e.cat || 'Expense'), e:'🧾', color:MISC_COLOR, opts:[] };
+const visOpts = c => (c.opts || []).filter(o => !o.hidden).map(o => o.n);
+const topIds = () => db.settings.top.filter(id => { const c = catById(id); return c && !c.hidden; }).slice(0,3);
+const miscCats = () => { const t = topIds(); return db.cats.filter(c => !c.hidden && !t.includes(c.id)); };
 
 /* ---------- helpers ---------- */
 const nf = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', minimumFractionDigits:0, maximumFractionDigits:2 });
@@ -492,17 +600,13 @@ function look(e){
     const name = e.itype === 'pms' ? (pmsById(e.pms) || {}).name : e.iname;
     return { e: t ? t.e : '📈', color: t ? t.color : '#14a38b', title: name || (t ? t.n : 'Investment'), sub: name && t ? t.n : '' };
   }
-  const c = CAT[e.cat] || CAT.misc;
-  if (c.id === 'misc'){
-    if (e.sub === 'Trips'){
-      const tr = tripById(e.trip), ts = TSUB[e.tsub];
-      return { e: ts ? ts.e : '✈️', color:c.color, title: (tr ? tr.name : 'Trip') + (e.tsub ? ' · '+e.tsub : ''), sub: e.note };
-    }
-    if (e.sub === 'Other') return { e:'📝', color:c.color, title: e.note || 'Other', sub:'Other' };
-    const s = MISC[e.sub];
-    return { e: s ? s.e : c.e, color:c.color, title: e.sub || 'Misc', sub: e.note };
+  const c = catOf(e);
+  if (c.kind === 'trips'){
+    const tr = tripById(e.trip), ts = TSUB[e.tsub];
+    return { e: ts ? ts.e : c.e, color:c.color, title: (tr ? tr.name : 'Trip') + (e.tsub ? ' · '+e.tsub : ''), sub: e.note };
   }
-  return { e:c.e, color:c.color, title: e.sub && c.subs.length > 1 ? `${c.name} · ${e.sub}` : c.name, sub: e.note };
+  if (c.kind === 'other') return { e:c.e, color:c.color, title: e.note || c.name, sub: c.name };
+  return { e:c.e, color:c.color, title: e.sub ? `${c.name} · ${e.sub}` : c.name, sub: e.note };
 }
 function rowsHTML(list, withDate){
   return '<div class="rows">' + list.map(e => {
@@ -557,9 +661,9 @@ function renderDay(){
   const list = db.entries.filter(e => isExp(e) && e.date === selDay).sort(sortDesc);
   $('#heroLabel').textContent = selDay === t ? 'Spent today' : selDay === addDays(t,-1) ? 'Spent yesterday' : 'Spent on ' + fmtDay(selDay);
   $('#heroTotal').textContent = money(sum(list));
-  const fares = CAT.travel.subs.map(s => s.n).filter(n => db.settings.fares[n] > 0);
-  $('#quick').innerHTML = fares.map(n => `<button class="quick" data-quick="${n}">＋ ${n} ${money(db.settings.fares[n])}</button>`).join('');
-  $('#quick').classList.toggle('hidden', !(selDay === t && fares.length));
+  const qs = db.settings.quick.filter(q => q.on && q.amt > 0 && catById(q.cat));
+  $('#quick').innerHTML = qs.map(q => `<button class="quick" data-quick="${esc(q.id)}">＋ ${esc(q.name)} ${money(q.amt)}</button>`).join('');
+  $('#quick').classList.toggle('hidden', !(selDay === t && qs.length));
   $('#content').innerHTML = list.length ? rowsHTML(list)
     : `<div class="empty">${selDay === t ? 'Nothing spent today. Tap + to add.' : 'Nothing spent this day.'}</div>`;
 }
@@ -575,26 +679,27 @@ function renderMonth(){
 
   // category breakdown
   let h = '<section class="card"><h2>By category</h2>';
-  for (const c of CATS){
-    const ce = list.filter(e => e.cat === c.id); if (!ce.length) continue;
-    const ct = sum(ce), pct = Math.round(ct/total*100);
-    let subs = '';
-    if (c.subs.length > 1){
-      const m = {};
-      for (const e of ce){
-        const k = c.id === 'misc' ? (e.sub ? `${(MISC[e.sub]||{}).e||''} ${e.sub}` : 'Unsorted') : (e.sub || 'Unspecified');
-        m[k] = (m[k]||0) + e.amt;
-      }
-      subs = subLines(Object.entries(m));
+  const top = topIds(), groups = {};
+  for (const e of list){ const id = top.includes(e.cat) ? e.cat : '__misc'; (groups[id] = groups[id] || []).push(e); }
+  for (const id of [...top, '__misc']){
+    const ce = groups[id]; if (!ce) continue;
+    const ct = sum(ce), pct = Math.round(ct/total*100), m = {};
+    let label, color;
+    if (id === '__misc'){
+      label = '🧾 Misc'; color = MISC_COLOR;
+      for (const e of ce){ const c = catOf(e), k = `${c.e} ${c.name}`; m[k] = (m[k]||0) + e.amt; }
+    } else {
+      const c = catById(id); label = `${c.e} ${esc(c.name)}`; color = c.color;
+      if (ce.some(e => e.sub)) for (const e of ce){ const k = e.sub || 'Unspecified'; m[k] = (m[k]||0) + e.amt; }
     }
-    h += `<div class="bk"><div class="bk-top"><span class="bk-name">${c.e} ${c.name}</span>
+    h += `<div class="bk"><div class="bk-top"><span class="bk-name">${label}</span>
       <span class="bk-amt">${money(ct)}<span class="bk-pct">${pct}%</span></span></div>
-      <div class="bar"><i style="width:${Math.max(pct,2)}%;background:${c.color}"></i></div>${subs}</div>`;
+      <div class="bar"><i style="width:${Math.max(pct,2)}%;background:${color}"></i></div>${subLines(Object.entries(m))}</div>`;
   }
   h += '</section>';
 
   // trips this month
-  const tripIds = [...new Set(list.filter(e => e.sub === 'Trips' && e.trip).map(e => e.trip))];
+  const tripIds = [...new Set(list.filter(e => catOf(e).kind === 'trips' && e.trip).map(e => e.trip))];
   const trips = tripIds.map(tripById).filter(Boolean).sort((a,b) => b.start.localeCompare(a.start));
   if (trips.length){
     h += '<h2 class="sec-h">Trips</h2>';
@@ -732,9 +837,9 @@ $('#content').addEventListener('click', ev => {
 });
 $('#quick').addEventListener('click', ev => {
   const b = ev.target.closest('[data-quick]'); if (!b) return;
-  const n = b.dataset.quick;
-  db.entries.push({ id:newId(), amt:db.settings.fares[n], cat:'travel', sub:n, note:'', date:today(), ts:Date.now() });
-  persist(); render(); toast(n + ' added');
+  const q = db.settings.quick.find(x => x.id === b.dataset.quick); if (!q) return;
+  db.entries.push({ id:newId(), amt:q.amt, cat:q.cat, sub:q.sub || null, note:q.note || '', date:today(), ts:Date.now() });
+  persist(); render(); toast(q.name + ' added');
 });
 
 /* ---------- sheets ---------- */
@@ -744,17 +849,28 @@ $('#scrim').onclick = closeSheets;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 
 /* ---------- add / edit ---------- */
-let editing = null, mode = 'exp';
+let editing = null, mode = 'exp', miscOpen = false;
 let selCat = null, selSub = null, selTrip = null, newTrip = false, selTsub = null;
 let selType = null, selPms = null, newPms = false, renPms = false, selFlow = null;
 const TAB_MODE = { exp:'exp', inv:'inv', bal:'flow' }, MODE_TAB = { exp:'exp', inv:'inv', flow:'bal' };
 
 const chip = (attr, val, label, on, cls='') => `<button class="chip ${cls} ${on?'sel':''}" ${attr}="${esc(val)}">${label}</button>`;
 function drawExp(){
-  $('#catGrid').innerHTML = CATS.map(c => `<button class="cat ${selCat===c.id?'sel':''}" data-cat="${c.id}"><span class="e">${c.e}</span>${c.name}</button>`).join('');
-  const c = CAT[selCat];
-  $('#subRow').innerHTML = c && c.subs.length ? c.subs.map(s => chip('data-sub', s.n, (s.e ? s.e+' ' : '') + esc(s.n), selSub === s.n)).join('') : '';
-  const isTrip = selCat === 'misc' && selSub === 'Trips';
+  const top = topIds(), c = selCat ? catById(selCat) : null;
+  const inMisc = selCat ? !top.includes(selCat) : miscOpen;
+  const grid = $('#catGrid');
+  grid.style.gridTemplateColumns = `repeat(${top.length + 1},minmax(0,1fr))`;
+  grid.innerHTML = top.map(id => { const t = catById(id); return `<button class="cat ${selCat === id ? 'sel' : ''}" data-cat="${esc(id)}"><span class="e">${t.e}</span>${esc(t.name)}</button>`; }).join('')
+    + `<button class="cat ${inMisc ? 'sel' : ''}" data-cat="__misc"><span class="e">🧾</span>Misc</button>`;
+  const mc = miscCats();
+  if (c && inMisc && !mc.includes(c)) mc.push(c);                 // editing an entry whose category is hidden
+  $('#miscRow').innerHTML = inMisc ? mc.map(x => chip('data-mcat', x.id, `${x.e} ${esc(x.name)}`, selCat === x.id)).join('') : '';
+  let opts = c ? visOpts(c) : [];
+  if (c && selSub && !opts.includes(selSub)) opts = [...opts, selSub];
+  const sub = $('#subRow');
+  sub.innerHTML = c && c.kind !== 'trips' ? opts.map(n => chip('data-sub', n, esc(n), selSub === n)).join('') : '';
+  sub.classList.toggle('opt', inMisc && !!sub.innerHTML);
+  const isTrip = !!c && c.kind === 'trips';
   $('#tripBox').classList.toggle('hidden', !isTrip);
   if (isTrip){
     const trips = [...db.trips].sort((a,b) => b.start.localeCompare(a.start)).slice(0,6);
@@ -763,7 +879,7 @@ function drawExp(){
     $('#newTripForm').classList.toggle('hidden', !newTrip);
     $('#tsubChips').innerHTML = TRIP_SUBS.map(s => chip('data-tsub', s.n, s.e + ' ' + s.n, selTsub === s.n)).join('');
   }
-  $('#note').placeholder = selSub === 'Other' && selCat === 'misc' ? 'What was it?' : 'Note (optional)';
+  $('#note').placeholder = c && c.kind === 'other' ? 'What was it?' : 'Note (optional)';
 }
 function drawFlow(){
   $('#flowChips').innerHTML = INFLOW_TYPES.map(t => chip('data-flow', t.n, t.e + ' ' + t.n, selFlow === t.n)).join('');
@@ -791,16 +907,25 @@ function drawInv(){
     $('#pmsNew').placeholder = renPms ? 'New name' : 'Name this PMS';
   }
 }
+function pickCat(id){
+  const c = catById(id); if (!c) return;
+  if (selCat !== id){ selCat = id; const o = visOpts(c); selSub = o.length === 1 ? o[0] : null; }
+  drawExp(); drawRecHints();
+  if (c.kind === 'other') $('#note').focus();
+}
 $('#catGrid').addEventListener('click', ev => {
   const b = ev.target.closest('[data-cat]'); if (!b) return;
-  if (selCat !== b.dataset.cat){ selCat = b.dataset.cat; selSub = CAT[selCat].subs.length === 1 ? CAT[selCat].subs[0].n : null; }
-  drawExp(); drawRecHints();
+  if (b.dataset.cat === '__misc'){
+    miscOpen = true;
+    if (selCat && topIds().includes(selCat)){ selCat = null; selSub = null; }
+    drawExp(); drawRecHints();
+  } else { miscOpen = false; pickCat(b.dataset.cat); }
 });
+$('#miscRow').addEventListener('click', ev => { const b = ev.target.closest('[data-mcat]'); if (b) pickCat(b.dataset.mcat); });
 $('#subRow').addEventListener('click', ev => {
   const b = ev.target.closest('[data-sub]'); if (!b) return;
-  selSub = selSub === b.dataset.sub && selCat !== 'misc' ? null : b.dataset.sub;
+  selSub = selSub === b.dataset.sub ? null : b.dataset.sub;
   drawExp(); drawRecHints();
-  if (selSub === 'Other' && selCat === 'misc') $('#note').focus();
 });
 $('#tripChips').addEventListener('click', ev => {
   const b = ev.target.closest('[data-trip-pick]'); if (!b) return;
@@ -854,7 +979,7 @@ function openAdd(entry){
   $('#amt').value = entry ? String(entry.amt) : '';
   $('#date').value = entry ? entry.date : defaultDate();
   $('#note').value = entry && !inv ? (entry.note || '') : '';
-  selCat = entry && mode === 'exp' ? entry.cat : null; selSub = entry && mode === 'exp' ? (entry.sub || null) : null;
+  selCat = entry && mode === 'exp' ? entry.cat : null; selSub = entry && mode === 'exp' ? (entry.sub || null) : null; miscOpen = false;
   selTrip = entry ? (entry.trip || null) : null; selTsub = entry ? (entry.tsub || null) : null; newTrip = false;
   $('#tripName').value = ''; $('#tripFrom').value = ''; $('#tripTo').value = '';
   selType = entry && inv ? (entry.itype || null) : null; selPms = entry ? (entry.pms || null) : null; newPms = false; renPms = false;
@@ -875,11 +1000,11 @@ $('#save').onclick = () => {
   let entry;
   if (mode === 'exp'){
     const note = $('#note').value.trim();
-    if (!selCat) return toast('Pick a category');
-    if (selCat === 'misc' && !selSub) return toast('Pick what kind of Misc');
-    if (selCat === 'misc' && selSub === 'Other' && !note) { $('#note').focus(); return toast('Write what it was'); }
+    if (!selCat) return toast(miscOpen ? 'Pick what kind of Misc' : 'Pick a category');
+    const sc = catById(selCat) || {};
+    if (sc.kind === 'other' && !note) { $('#note').focus(); return toast('Write what it was'); }
     entry = { amt, cat:selCat, sub:selSub, note, date };
-    if (selCat === 'misc' && selSub === 'Trips'){
+    if (sc.kind === 'trips'){
       if (newTrip){
         const name = $('#tripName').value.trim(), start = $('#tripFrom').value, end = $('#tripTo').value;
         if (!name) { $('#tripName').focus(); return toast('Where is the trip?'); }
@@ -961,18 +1086,14 @@ $('#etDel').onclick = async () => {
 /* ---------- settings ---------- */
 function fillSettings(){
   $('#autoAdd').checked = !!db.settings.autoAdd;
-  $('#fareList').innerHTML = CAT.travel.subs.map(s => `<label class="field">${s.n} (₹)<input data-fare="${s.n}" inputmode="decimal" placeholder="Not set" value="${db.settings.fares[s.n] || ''}"></label>`).join('');
+  const qn = db.settings.quick.filter(q => q.on).length;
+  $('#quickCount').textContent = db.settings.quick.length ? `${qn} on Today` : '';
   const lb = db.settings.lastBackup;
   $('#backupInfo').textContent = `${db.entries.length} entries stored. ` +
     (lb ? `Last backup: ${new Date(lb).toLocaleDateString('en-IN',{ day:'numeric', month:'short', year:'numeric' })}.` : 'Not backed up yet.');
 }
 $('#openSettings').onclick = () => { fillSettings(); openSheet('#settings'); };
 $('#autoAdd').addEventListener('change', () => { db.settings.autoAdd = $('#autoAdd').checked; persist(); toast(db.settings.autoAdd ? 'On' : 'Off'); });
-$('#fareList').addEventListener('change', ev => {
-  const i = ev.target.closest('[data-fare]'); if (!i) return;
-  const v = parseAmt(i.value); db.settings.fares[i.dataset.fare] = v > 0 ? v : 0; persist(); render(); toast('Saved');
-});
-
 async function shareFile(name, text, type){
   const file = new File([text], name, { type });
   if (navigator.canShare && navigator.canShare({ files:[file] })){
@@ -984,7 +1105,7 @@ async function shareFile(name, text, type){
   return true;
 }
 async function backup(){
-  const payload = { app:'spends', version:4, exported:new Date().toISOString(), entries:db.entries, trips:db.trips, pms:db.pms, balances:db.balances, recurring:db.recurring, settings:{ fares:db.settings.fares, recDismissed:db.settings.recDismissed || [] } };
+  const payload = { app:'spends', version:5, exported:new Date().toISOString(), entries:db.entries, trips:db.trips, pms:db.pms, balances:db.balances, recurring:db.recurring, cats:db.cats, settings:{ top:db.settings.top, quick:db.settings.quick, recDismissed:db.settings.recDismissed || [] } };
   const ok = await shareFile(`spends-backup-${today()}.json`, JSON.stringify(payload), 'application/json');
   if (ok){ db.settings.lastBackup = new Date().toISOString(); persist(); fillSettings(); render(); toast('Backup ready — save it to Files'); }
 }
@@ -1039,7 +1160,7 @@ function exportEntries(from, to, label){
   for (const e of list){
     if (isFlow(e)) rows.push([e.date,'Inflow', e.sub||'', '', '', e.amt, e.note||'']);
     else if (isInv(e)){ const t = ITYPE[e.itype]; rows.push([e.date,'Investment', t ? t.n : 'Other', '', e.itype === 'pms' ? (pmsById(e.pms)||{}).name : (e.iname||''), e.amt, '']); }
-    else { const c = CAT[e.cat] || CAT.misc, tr = tripById(e.trip); rows.push([e.date,'Expense', c.name, e.sub||'', tr ? `${tr.name} · ${e.tsub||''}` : '', e.amt, e.note||'']); }
+    else { const c = catOf(e), tr = tripById(e.trip); rows.push([e.date,'Expense', c.name, e.sub||'', tr ? `${tr.name} · ${e.tsub||''}` : '', e.amt, e.note||'']); }
   }
   const f = flows(from, to);
   rows.push([], ['','Total spent','','','', round2(f.spent)], ['','Total invested','','','', round2(f.invested)], ['','Total inflow','','','', round2(f.inflow)]);
@@ -1087,7 +1208,8 @@ $('#importFile').addEventListener('change', async ev => {
     const data = JSON.parse(await f.text());
     if (!data || !Array.isArray(data.entries)) throw new Error('bad');
     const have = new Set(db.entries.map(e => e.id));
-    const fresh = data.entries.filter(e => e && e.id && !have.has(e.id) && typeof e.amt === 'number' && e.date);
+    const fresh = data.entries.filter(e => e && e.id && !have.has(e.id) && typeof e.amt === 'number' && e.date).map(migrateEntry);
+    if (Array.isArray(data.recurring)) for (const x of data.recurring) if (x && x.t){ migrateEntry(x.t); x.sig = sig(x.t); }
     if (!(await ask(`Add ${fresh.length} entries from this backup? Existing entries are kept.`, 'Restore'))) return;
     db.entries.push(...fresh);
     for (const [k, list] of [['trips', data.trips], ['pms', data.pms], ['recurring', data.recurring]]){
@@ -1096,7 +1218,9 @@ $('#importFile').addEventListener('change', async ev => {
       db[k].push(...list.filter(x => x && x.id && !ids.has(x.id)));
     }
     if (data.balances && typeof data.balances === 'object') for (const [k,v] of Object.entries(data.balances)) if (!db.balances[k] && v) db.balances[k] = v;
-    if (data.settings && data.settings.fares) for (const [k,v] of Object.entries(data.settings.fares)) if (!db.settings.fares[k] && v > 0) db.settings.fares[k] = v;
+    if (Array.isArray(data.cats)) for (const c of data.cats) if (c && c.id && !catById(c.id)) db.cats.push(c);
+    const incoming = data.settings ? (Array.isArray(data.settings.quick) ? data.settings.quick : faresToQuick(data.settings.fares)) : [];
+    for (const q of incoming) if (q && q.id && !db.settings.quick.some(x => x.id === q.id || x.name === q.name)) db.settings.quick.push(q);
     persist(); fillSettings(); render(); toast(`Restored ${fresh.length} entries`);
   }catch(e){ toast("That file isn't a Spends backup"); }
 });
@@ -1112,8 +1236,8 @@ function sig(e){
 }
 function identifiable(e){
   if (isInv(e)) return e.itype === 'pms' ? !!e.pms : !!(e.iname||'').trim();
-  if (!isExp(e) || e.sub === 'Trips') return false;
-  return !!(e.note||'').trim() || e.sub === 'Bills & subscriptions';
+  if (!isExp(e) || catOf(e).kind === 'trips') return false;
+  return !!(e.note||'').trim() || ['bills','househelp','insurance'].includes(e.cat);
 }
 function recName(e){ const l = look(e), n = (e.note||'').trim(); return n && n !== l.title ? n : l.title; }
 function recKind(e){ const l = look(e), n = (e.note||'').trim(); return n && n !== l.title ? l.title + ' · ' : ''; }
@@ -1216,7 +1340,7 @@ $('#reDel').onclick = async () => {
 // "Repeat monthly" on an existing entry
 function drawRepeat(){
   const b = $('#repeatBtn'), e = editing;
-  const ok = e && (isExp(e) || isInv(e)) && e.sub !== 'Trips';
+  const ok = e && (isExp(e) || isInv(e)) && catOf(e).kind !== 'trips';
   b.classList.toggle('hidden', !ok);
   if (!ok) return;
   const rule = db.recurring.find(r => r.id === e.rec || r.sig === sig(e));
@@ -1247,7 +1371,7 @@ const QF = [ ['all','All'], ['exp','Expenses'], ['inv','Investments'], ['flow','
 function entryText(e){
   const l = look(e), d = toDate(e.date), tr = tripById(e.trip);
   const parts = [l.title, l.sub, e.note, e.sub, e.tsub, e.iname, MONTHS[d.getMonth()], String(d.getFullYear()), fmtDay(e.date)];
-  if (isExp(e)) parts.push((CAT[e.cat]||{}).name, 'expense');
+  if (isExp(e)) parts.push(catOf(e).name, 'expense');
   if (isInv(e)) parts.push((ITYPE[e.itype]||{}).n, (pmsById(e.pms)||{}).name, 'investment');
   if (isFlow(e)) parts.push('inflow income');
   if (tr) parts.push(tr.name, 'trip');
@@ -1284,6 +1408,213 @@ $('#qres').addEventListener('click', ev => {
   closeSheets(); setTimeout(() => openAdd(e), 60);
 });
 $('#openSearch').onclick = () => { qFilter = 'all'; runSearch(); openSheet('#searchSheet'); $('#q').focus(); };
+
+/* ---------- settings: categories ---------- */
+const usedCount = (id, opt) => db.entries.filter(e => e.cat === id && (opt === undefined || e.sub === opt)).length;
+function firstGrapheme(v){
+  v = (v || '').trim(); if (!v) return '';
+  try { return [...new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(v)][0].segment; } catch(e){ return [...v].slice(0,2).join(''); }
+}
+function drawCatSheet(){
+  const top = topIds(), rest = db.cats.filter(c => !top.includes(c.id));
+  const row = c => {
+    const shown = visOpts(c).length, all = (c.opts || []).length;
+    const note = c.kind === 'trips' ? 'Trips with dates' : c.kind === 'other' ? 'Write what it was' : all ? `${shown} of ${all} options shown` : 'No options';
+    return `<div class="dr ${c.hidden ? 'off' : ''}" data-cid="${esc(c.id)}"><span class="hdl" aria-label="Drag to reorder">≡</span>
+      <span class="em" style="background:${c.color}22">${c.e}</span>
+      <span class="row-main"><div class="row-title">${esc(c.name)}</div><div class="row-note">${note}</div></span>
+      <input type="checkbox" class="tog sm" data-vis="${esc(c.id)}" ${c.hidden ? '' : 'checked'} aria-label="Show ${esc(c.name)}">
+      <button class="chev" data-cedit="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">›</button></div>`;
+  };
+  $('#catList').innerHTML = '<div class="lh">Main tiles · up to 3</div>' + top.map(id => row(catById(id))).join('')
+    + '<div class="dvd" data-div="1">Inside Misc</div>' + rest.map(row).join('');
+}
+function commitCatOrder(){
+  let top = [], rest = [], below = false;
+  for (const k of $('#catList').children){
+    if (k.dataset.div){ below = true; continue; }
+    if (k.dataset.cid) (below ? rest : top).push(k.dataset.cid);
+  }
+  while (top.length > 3) rest.unshift(top.pop());
+  for (const id of top) catById(id).hidden = false;
+  db.settings.top = top;
+  db.cats = [...top, ...rest].map(catById);
+  persist(); drawCatSheet(); render();
+}
+// drag to reorder (touch + mouse)
+let drag = null;
+$('#catList').addEventListener('pointerdown', ev => {
+  const h = ev.target.closest('.hdl'); if (!h) return;
+  ev.preventDefault();
+  const row = h.closest('.dr'), rect = row.getBoundingClientRect();
+  const ph = document.createElement('div'); ph.className = 'ph'; ph.style.height = rect.height + 'px';
+  row.after(ph);
+  Object.assign(row.style, { width:rect.width + 'px', left:rect.left + 'px', top:rect.top + 'px' });
+  row.classList.add('dragging');
+  drag = { row, ph, off:ev.clientY - rect.top, id:ev.pointerId, sheet:$('#catSheet'), y:ev.clientY };
+  drag.raf = requestAnimationFrame(dragLoop);
+  try { h.setPointerCapture(ev.pointerId); } catch(e){}
+});
+function placeDrag(){
+  const y = drag.y;
+  drag.row.style.top = (y - drag.off) + 'px';
+  const items = [...$('#catList').children].filter(k => k !== drag.row && k !== drag.ph && !k.classList.contains('lh'));
+  const before = items.find(k => { const b = k.getBoundingClientRect(); return y < b.top + b.height/2; });
+  if (before) before.before(drag.ph); else $('#catList').append(drag.ph);
+}
+function dragLoop(){
+  if (!drag) return;
+  const sr = drag.sheet.getBoundingClientRect(), edge = 80;
+  let v = 0;
+  if (drag.y < sr.top + edge) v = -Math.ceil((sr.top + edge - drag.y) / 6);
+  else if (drag.y > sr.bottom - edge) v = Math.ceil((drag.y - (sr.bottom - edge)) / 6);
+  if (v){ const before = drag.sheet.scrollTop; drag.sheet.scrollTop += v; if (drag.sheet.scrollTop !== before) placeDrag(); }
+  drag.raf = requestAnimationFrame(dragLoop);
+}
+$('#catList').addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  ev.preventDefault(); drag.y = ev.clientY; placeDrag();
+});
+const endDrag = ev => {
+  if (!drag || (ev && ev.pointerId !== drag.id)) return;
+  cancelAnimationFrame(drag.raf);
+  drag.row.classList.remove('dragging'); drag.row.removeAttribute('style');
+  drag.ph.replaceWith(drag.row); drag = null; commitCatOrder();
+};
+$('#catList').addEventListener('pointerup', endDrag);
+$('#catList').addEventListener('pointercancel', endDrag);
+$('#catList').addEventListener('change', ev => {
+  const t = ev.target.closest('[data-vis]'); if (!t) return;
+  const c = catById(t.dataset.vis); c.hidden = !t.checked;
+  if (c.hidden) db.settings.top = db.settings.top.filter(id => id !== c.id);
+  persist(); drawCatSheet(); render();
+});
+let editCat = null;
+$('#catList').addEventListener('click', ev => { const b = ev.target.closest('[data-cedit]'); if (b) openCatEdit(b.dataset.cedit); });
+$('#openCats').onclick = () => { closeSheets(); drawCatSheet(); openSheet('#catSheet'); };
+$('#ncAdd').onclick = () => {
+  const name = $('#ncName').value.trim(), e = firstGrapheme($('#ncEmoji').value) || '🏷️';
+  if (!name) return toast('Name the category');
+  if (db.cats.some(c => c.name.toLowerCase() === name.toLowerCase())) return toast('That name already exists');
+  db.cats.push({ id:'c' + newId(), name, e, color:PALETTE[db.cats.length % PALETTE.length], opts:[], custom:true });
+  $('#ncName').value = ''; $('#ncEmoji').value = '';
+  persist(); drawCatSheet(); toast('Added to Misc');
+};
+function drawCatEdit(){
+  const c = editCat;
+  $('#ceTitle').textContent = c.name; $('#ceName').value = c.name; $('#ceEmoji').value = c.e;
+  $('#ceOptsBox').classList.toggle('hidden', !!c.kind);
+  $('#ceOpts').innerHTML = (c.opts || []).map((o, i) => `<div class="field orow">
+      <input type="checkbox" class="tog sm" data-ovis="${i}" ${o.hidden ? '' : 'checked'} aria-label="Show ${esc(o.n)}">
+      <input data-oname="${i}" value="${esc(o.n)}" maxlength="30" aria-label="Option name">
+      ${usedCount(c.id, o.n) ? '' : `<button class="x" data-odel="${i}" aria-label="Delete ${esc(o.n)}">✕</button>`}</div>`).join('')
+    || '<div class="field">No options yet</div>';
+  $('#ceDel').classList.toggle('hidden', usedCount(c.id) > 0);
+}
+function openCatEdit(id){ editCat = catById(id); if (!editCat) return; closeSheets(); drawCatEdit(); openSheet('#catEdit'); }
+$('#ceBack').onclick = () => { closeSheets(); drawCatSheet(); openSheet('#catSheet'); };
+$('#ceName').addEventListener('change', () => {
+  const v = $('#ceName').value.trim();
+  if (!v || db.cats.some(c => c !== editCat && c.name.toLowerCase() === v.toLowerCase())){ toast(v ? 'That name already exists' : 'Name can’t be empty'); $('#ceName').value = editCat.name; return; }
+  editCat.name = v; $('#ceTitle').textContent = v; persist(); render(); toast('Renamed');
+});
+$('#ceEmoji').addEventListener('change', () => {
+  const v = firstGrapheme($('#ceEmoji').value); if (!v){ $('#ceEmoji').value = editCat.e; return; }
+  editCat.e = v; $('#ceEmoji').value = v; persist(); render(); toast('Saved');
+});
+function renameOption(c, oldN, newN){
+  for (const e of db.entries) if (e.cat === c.id && e.sub === oldN) e.sub = newN;
+  for (const q of db.settings.quick) if (q.cat === c.id && q.sub === oldN) q.sub = newN;
+  for (const x of db.recurring) if (x.t.cat === c.id && x.t.sub === oldN){ x.t.sub = newN; x.sig = sig(x.t); }
+}
+$('#ceOpts').addEventListener('change', ev => {
+  const v = ev.target.closest('[data-ovis]'), n = ev.target.closest('[data-oname]'), c = editCat;
+  if (v){ c.opts[+v.dataset.ovis].hidden = !v.checked; persist(); render(); return; }
+  if (n){
+    const o = c.opts[+n.dataset.oname], val = n.value.trim();
+    if (!val || c.opts.some(x => x !== o && x.n.toLowerCase() === val.toLowerCase())){ toast(val ? 'That option already exists' : 'Name can’t be empty'); n.value = o.n; return; }
+    renameOption(c, o.n, val); o.n = val; persist(); render(); toast('Renamed');
+  }
+});
+$('#ceOpts').addEventListener('click', ev => {
+  const d = ev.target.closest('[data-odel]'); if (!d) return;
+  const c = editCat, o = c.opts[+d.dataset.odel];
+  if (usedCount(c.id, o.n)) return toast('Already used — hide it instead');
+  c.opts.splice(+d.dataset.odel, 1);
+  db.settings.quick = db.settings.quick.filter(q => !(q.cat === c.id && q.sub === o.n));
+  persist(); drawCatEdit(); render();
+});
+$('#noAdd').onclick = () => {
+  const v = $('#noName').value.trim(), c = editCat;
+  if (!v) return toast('Name the option');
+  if (c.opts.some(o => o.n.toLowerCase() === v.toLowerCase())) return toast('That option already exists');
+  c.opts.push({ n:v }); $('#noName').value = ''; persist(); drawCatEdit(); render(); toast('Option added');
+};
+$('#ceDel').onclick = async () => {
+  const c = editCat;
+  if (usedCount(c.id)) return toast('Already used — hide it instead');
+  if (!(await ask(`Delete ${c.name}?`, 'Delete'))) return;
+  db.cats = db.cats.filter(x => x !== c);
+  db.settings.top = db.settings.top.filter(id => id !== c.id);
+  db.settings.quick = db.settings.quick.filter(q => q.cat !== c.id);
+  if (!c.custom) (db.settings.removedCats = db.settings.removedCats || []).push(c.id);
+  persist(); render(); closeSheets(); drawCatSheet(); openSheet('#catSheet'); toast('Deleted');
+};
+
+/* ---------- settings: quick-add buttons ---------- */
+let editQuick = null;
+function drawQuickSheet(){
+  const qs = db.settings.quick;
+  $('#qaList').innerHTML = qs.length ? '<div class="set-group">' + qs.map(q => {
+    const c = catById(q.cat);
+    return `<div class="field qrow"><input type="checkbox" class="tog sm" data-qon="${esc(q.id)}" ${q.on ? 'checked' : ''} aria-label="Show ${esc(q.name)} on Today">
+      <button class="qbtn" data-qedit="${esc(q.id)}"><b>${esc(q.name)}</b> · ${money(q.amt)}<span>${c ? c.e + ' ' + esc(c.name) : 'Missing category'}${q.sub ? ' · ' + esc(q.sub) : ''}</span></button>
+      <span class="chev">›</span></div>`;
+  }).join('') + '</div>' : '<div class="empty">No quick buttons yet.</div>';
+}
+function fillQaOpts(sel){
+  const c = catById($('#qaCat').value), o = c ? visOpts(c) : [];
+  if (sel && !o.includes(sel)) o.push(sel);
+  $('#qaOpt').innerHTML = '<option value="">None</option>' + o.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  $('#qaOptRow').classList.toggle('hidden', !o.length);
+}
+function openQaEdit(q){
+  editQuick = q;
+  $('#qaTitle').textContent = q ? 'Edit quick button' : 'New quick button';
+  const cats = db.cats.filter(c => c.kind !== 'trips' && (!c.hidden || (q && q.cat === c.id)));
+  $('#qaCat').innerHTML = cats.map(c => `<option value="${esc(c.id)}">${c.e} ${esc(c.name)}</option>`).join('');
+  $('#qaCat').value = q ? q.cat : (topIds()[0] || cats[0].id);
+  $('#qaName').value = q ? q.name : ''; $('#qaAmt').value = q ? q.amt : ''; $('#qaNote').value = q ? (q.note || '') : '';
+  fillQaOpts(q ? q.sub : '');
+  $('#qaDel').classList.toggle('hidden', !q);
+  closeSheets(); openSheet('#qaEdit');
+}
+$('#qaCat').addEventListener('change', () => fillQaOpts(''));
+$('#openQuick').onclick = () => { closeSheets(); drawQuickSheet(); openSheet('#quickSheet'); };
+$('#qaNew').onclick = () => openQaEdit(null);
+$('#qaList').addEventListener('click', ev => { const b = ev.target.closest('[data-qedit]'); if (b) openQaEdit(db.settings.quick.find(q => q.id === b.dataset.qedit)); });
+$('#qaList').addEventListener('change', ev => {
+  const t = ev.target.closest('[data-qon]'); if (!t) return;
+  const q = db.settings.quick.find(x => x.id === t.dataset.qon); q.on = t.checked; persist(); render();
+});
+const backToQuick = () => { closeSheets(); drawQuickSheet(); openSheet('#quickSheet'); };
+$('#qaBack').onclick = backToQuick;
+$('#qaSave').onclick = () => {
+  const amt = parseAmt($('#qaAmt').value), cat = $('#qaCat').value, sub = $('#qaOpt').value || null, c = catById(cat);
+  if (!(amt > 0)) return toast('Enter an amount');
+  if (!c) return toast('Pick a category');
+  const note = $('#qaNote').value.trim();
+  if (c.kind === 'other' && !note) return toast('Add a note for Other');
+  const name = $('#qaName').value.trim() || sub || c.name;
+  const q = editQuick || { id:'q' + newId(), on:true };
+  Object.assign(q, { name, amt, cat, sub, note });
+  if (!editQuick) db.settings.quick.push(q);
+  persist(); render(); toast('Saved'); backToQuick();
+};
+$('#qaDel').onclick = async () => {
+  if (!(await ask(`Delete the ${editQuick.name} button?`, 'Delete'))) return;
+  db.settings.quick = db.settings.quick.filter(q => q !== editQuick); persist(); render(); backToQuick();
+};
 
 /* ---------- open straight to Add expense ---------- */
 function quickAdd(){
