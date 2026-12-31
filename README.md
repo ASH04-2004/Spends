@@ -38,7 +38,7 @@ All paths are **relative** (`./`, `sw.js`, `icon-180.png`). Keep them relative: 
 
 ### Rule 2: always bump the service-worker cache version
 `sw.js` is cache-first. If `index.html` changes but `sw.js` doesn't, **the iPhone keeps showing the old version**.
-Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js` to the next number (current: **`spends-v9`**) and give the owner both files.
+Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js` to the next number (current: **`spends-v12`**) and give the owner both files.
 
 ## 4. Data model (as stored in `spends.v1`)
 
@@ -48,12 +48,13 @@ Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js
   trips:   [{ id, name, start:'YYYY-MM-DD', end:'YYYY-MM-DD' }],
   pms:     [{ id, name }],               // Portfolio Management Services the owner invests through
   cats: [Category],   // see below
+  flows: [InflowType], // see below
   balances: { 'YYYY-MM': { opening?: number, actual?: number, notedOpen?: true, notedClose?: true } },
             // opening = ACTUAL opening typed by owner; actual = actual closing; noted* = owner checked a mismatch
   recurring: [{ id, sig, t:{amt,cat,sub?,note?,itype?,iname?,pms?}, day:1-31, last:'YYYY-MM', paused:boolean }],
   settings: {
     top: [catId],                        // up to 3 main tiles, in order
-    quick: [{ id, name, amt, cat, sub?, note?, on }],   // quick-add buttons; on = shown on Today
+    quick: [{ id, name, amt, cat, sub?, note?, pay?:'cash', on }],   // quick-add buttons; on = shown on Today
     removedCats?: [catId],               // built-ins the owner deleted (don't re-seed)
     lastBackup: ISOString | null,
     autoAdd?: boolean,                   // open straight to the add sheet
@@ -70,13 +71,15 @@ Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js
 
 **Every Entry:** `id` (string, unique), `amt` (number, rupees, ≤2 decimals), `date` (`'YYYY-MM-DD'`, **local** date: never use `toISOString()` for "today"), `ts` (ms timestamp at creation, used for sort order).
 
-**Expense entry:** `cat` = a category **id** from `db.cats` (e.g. `travel`, `household`, or a custom `c…` id), `sub` = one of that category's option names or `null`, `note` (required when the category has `kind:'other'`). For `kind:'trips'`: also `trip` (trip id) and `tsub` ∈ `Travel | Stay | Food | Shopping | Activities`. An expense is anything that isn't `invest` or `inflow` (`isExp`).
+**Expense entry:** `cat` = a category **id** from `db.cats` (e.g. `travel`, `household`, or a custom `c…` id), `sub` = one of that category's option names or `null`, `note` (required when the category has `kind:'other'`). For `kind:'trips'`: also `trip` (trip id) and `tsub` ∈ `Travel | Stay | Food | Shopping | Activities`. An expense is anything that isn't `invest` or `inflow` (`isExp`). Optional `pay:'cash'`; absent means UPI/bank, which is the default, and all older entries are UPI.
 
 **Categories** (`db.cats`, per phone, editable in Settings → Categories): `[{ id, name, e (emoji), color, opts:[{ n, hidden? }], hidden?, kind?:'trips'|'other', custom? }]`. Array order = display order. `db.settings.top` = ids of up to 3 main tiles (in order). Every other visible category appears inside the **Misc** tile, in `db.cats` order. Hidden categories and options are only hidden from the add screen; old entries still show. Built-in defaults live in `DEFAULT_CATS` in code. On load, any default id missing from `db.cats` (and not in `settings.removedCats`) is appended, so new built-ins reach existing phones. Options are never re-added automatically. Renaming a category is free (entries store the id). Renaming an option rewrites `sub` in entries, quick buttons and recurring templates (`renameOption`). A category or option can only be deleted while unused (otherwise: hide).
 
 **Legacy migration** (`migrateEntry`, run on load AND on restore): `cat:'misc'` + `sub:<old misc name>` → that category id via `OLD_MISC` (Shopping→shopping, Bills & subscriptions→bills, Personal care→personal, Household→household, Trips→trips, Health & fitness→health, Gifts→gifts, Other→other) with `sub:null`; travel `Auto`→`Auto/Cab`, `Commute`→null. Recurring templates are migrated the same way and their `sig` recomputed; `recDismissed` sigs go through `migrateSig`. Old `settings.fares {Auto,Metro,Local}` become quick buttons (`faresToQuick`).
 
-**Inflow entry:** `cat: 'inflow'`, `sub` ∈ `Salary | Paid back | Refund | Other`, `note` (required when Other). Inflows are neither expenses nor investments: expense views filter with `isExp(e)` (= `cat` is one of the 4 expense categories), never with `!isInv(e)`.
+**Inflow entry:** `cat: 'inflow'`, `sub` = an inflow type name from `db.flows`, `note` (required for the type with `kind:'other'`), optional `pay:'cash'`.
+
+**Inflow types** (`db.flows`, per phone): `[{ n, e, hidden?, kind?:'other' }]`. Array order = chip order. Seeded once from `DEFAULT_FLOWS` (💰 Salary · 🤝 Paid back · 🔁 Refund · 💼 Fees · 📝 Other); new defaults are not re-seeded on existing phones. Edited in Settings → Categories → *Inflow types*: drag to reorder, edit emoji and name inline (renaming rewrites `sub` on inflow entries), show/hide switch, delete only if unused (Other can't be deleted), and add new (inserted before Other). Inflows are neither expenses nor investments: expense views filter with `isExp(e)` (= `cat` is one of the 4 expense categories), never with `!isInv(e)`.
 
 **Investment entry:** `cat: 'invest'`, `itype` ∈ `stocks | mf | pms`; `iname` (optional free-text stock/fund name, for stocks/mf); `pms` (pms id, for pms). PMS names are stored once in `pms[]`, so renaming updates all past entries.
 
@@ -84,7 +87,7 @@ Every time you change any app file, change `const CACHE = 'spends-vN'` in `sw.js
 
 **Balance maths** (`monthCalc(key)`): *Expected opening* = previous month's closing (its actual closing if entered, else its expected closing), available only from the month after the earliest month with any balance entered (so the first month has none). *Opening used* = actual opening if entered, else expected opening. *Expected closing* = opening used + inflow − spent − invested. Because each month starts from the actual figure when the owner enters one, an unexplained mismatch stays confined to its own month and never carries forward (an explicit owner requirement). `openingAt(date)` gives the balance at the start of any day, for date-range exports.
 
-**Backup file** (`spends-backup-YYYY-MM-DD.json`): `{ app:'spends', version:5, exported, entries, trips, pms, balances, recurring, cats, settings:{top, quick, recDismissed} }`. Backups go to the owner's iCloud Drive, **never to GitHub** (the repo is public). Restore runs `migrateEntry` on incoming entries, merges entries, trips, pms, recurring and cats by id, quick buttons by id/name (old backups' `fares` are converted), and balances only for months not already present. CSV exports are for reading only, not restorable.
+**Backup file** (`spends-backup-YYYY-MM-DD.json`): `{ app:'spends', version:6, exported, entries, trips, pms, balances, recurring, cats, flows, settings:{top, quick, recDismissed} }`. Backups go to the owner's iCloud Drive, **never to GitHub** (the repo is public). Restore runs `migrateEntry` on incoming entries, merges entries, trips, pms, recurring and cats by id, inflow types by name, quick buttons by id/name (old backups' `fares` are converted), and balances only for months not already present. CSV exports are for reading only, not restorable.
 
 ## 5. Categories and emojis (chosen by the owner; don't change them unasked)
 
@@ -107,7 +110,7 @@ Defaults (`DEFAULT_CATS`, in this order; the owner's top 3 = Travel, Food, Outin
 - 📝 Other (kind `other`): the note is required and becomes the title
 - The Misc tile uses 🧾.
 - Investments: 📈 Stocks · 🏦 Mutual funds · 🧑‍💼 PMS
-- Inflow: 💰 Salary · 🤝 Paid back · 🔁 Refund · 📝 Other
+- Inflow (defaults, editable per phone): 💰 Salary · 🤝 Paid back · 🔁 Refund · 💼 Fees · 📝 Other
 
 Only the "Other" option is added to the categories where the owner asked for it (Bills & utilities, Household, Insurance). Don't add it elsewhere unasked. The same app is shared with the owner's family (each phone customizes its own categories), so built-in changes affect everyone.
 
@@ -121,9 +124,10 @@ Only the "Other" option is added to the categories where the owner asked for it 
 - **Search** (magnifier in the header): searches title, note, category, sub-type, trip, investment type/name, PMS name, inflow type, month name, year, date text and amount (numbers match amounts by prefix). Multiple words must all match. Filter chips: All / Expenses / Investments / Inflow. Results are grouped by month with totals (Spent / Invested / Inflow). Tap a result to edit it. With an empty query it shows the 30 most recent entries.
 - **Month-end backup prompt:** after the owner enters a month's *Actual closing*, the app asks "<Month> closed. Back up your data now?".
 - **Add expense screen:** tiles = the up-to-3 `top` categories + a 🧾 Misc tile. Misc shows the other visible categories as chips; then the chosen category's visible options appear as chips (optional; a single option is pre-selected).
+- **Paid by (cash):** a small *Paid by: UPI | 💵 Cash* switch on the add/edit screen for expenses **and inflows** (not investments), **UPI by default every time, nothing remembered per category** (owner's explicit choice: no prompts, no auto-defaults; it was deliberately kept away from the amount so it isn't tapped by mistake). Cash entries show "💵 Cash" in lists. Today and Monthly show "💵 Cash ₹X · UPI ₹Y" under the total when any cash exists. Searchable by "cash" or "upi". The CSV has a *Paid by* column. Quick buttons and recurring templates can carry `pay:'cash'`. The balance check deliberately treats cash spending like bank spending (assumes cash came out of the bank via ATM), so the owner never has to log withdrawals or count a wallet.
 - **Quick-add buttons** (Today only): any number, defined in Settings → Quick-add buttons (name, amount, category, option, note, on/off).
 - **+ button:** adds an expense or an investment depending on the active tab. Tap any entry to edit or delete it.
-- **Settings:** *Open straight to Add expense* toggle (`settings.autoAdd`; on launch, or on return after 30s+ in background, it jumps to Expenses → Today and opens the add sheet), Categories (one drag list: 'Main tiles · up to 3' above an 'Inside Misc' divider. Drag ≡ to reorder or move between sections, with edge auto-scroll; a 4th item dragged into the top pushes the last one into Misc. Each row has a show/hide switch and › to edit name, emoji and options, with show/hide, rename, add, and delete-if-unused; plus a New category field), Quick-add buttons, Recurring, Back up data, Restore from backup, **Export spreadsheet** and **Export balance sheet**. Both open an export sheet: *Month* (This month / Last month chips plus an iOS-style scroll wheel of month and year) or *Date range* (one continuous From–To). The spreadsheet lists every entry (Expense / Investment / Inflow) plus totals. The balance sheet is a two-sided account: Debit (money in) = Opening balance + Inflow; Credit (money out) = Spent + Invested + Expected closing balance; both totals equal. For a whole month it adds Actual in bank and the difference. Files are shared via the iOS share sheet as `Spends <period>.csv` / `Balance sheet <period>.csv`.
+- **Settings:** *Open straight to Add expense* toggle (`settings.autoAdd`; on launch, or on return after 30s+ in background, it jumps to Expenses → Today and opens the add sheet), Categories (one drag list: 'Main tiles · up to 3' above an 'Inside Misc' divider. Drag ≡ to reorder or move between sections, with edge auto-scroll; a 4th item dragged into the top pushes the last one into Misc. Each row has a show/hide switch and › to edit name, emoji and options; options can be **dragged to reorder**, shown/hidden, renamed, added, and deleted if unused; plus a New category field), Quick-add buttons, Recurring, Back up data, Restore from backup, **Export spreadsheet** and **Export balance sheet**. Both open an export sheet: *Month* (This month / Last month chips plus an iOS-style scroll wheel of month and year) or *Date range* (one continuous From–To). The spreadsheet lists every entry (Expense / Investment / Inflow) plus totals. The balance sheet is a two-sided account: Debit (money in) = Opening balance + Inflow; Credit (money out) = Spent + Invested + Expected closing balance; both totals equal. For a whole month it adds Actual in bank and the difference. Files are shared via the iOS share sheet as `Spends <period>.csv` / `Balance sheet <period>.csv`.
 - PMS add and rename happen inside the Add-investment sheet (`＋ Add PMS`, `✎ Rename`), not in Settings.
 - Backup reminder banner appears when there's no backup for 30+ days.
 
