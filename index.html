@@ -210,6 +210,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .seg.mini{flex:none;width:170px;padding:2px}
 .seg.mini button{padding:6px 0;font-size:14px}
 .sec-sub{text-transform:none;letter-spacing:0;font-weight:500}
+.bnote{color:var(--muted);font-size:13px;text-align:center;padding:2px 0 12px}
 .hero-sub{color:var(--muted);font-size:14px;margin-top:6px}
 .hero-sub:empty{display:none}
 .dlg{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(0,0,0,.4);padding:24px}
@@ -305,7 +306,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     </div>
   </div>
 
-  <div id="flowBox" class="hidden"><div id="flowChips" class="chips"></div></div>
+  <div id="flowBox" class="hidden"><div class="seg ex-seg" id="flowSeg"><button data-fk="in">Inflow</button><button data-fk="atm">🏧 ATM withdrawal</button></div><div id="flowChips" class="chips"></div></div>
 
   <div id="payRow" class="field">Paid by<div class="seg mini"><button data-pay="upi">UPI</button><button data-pay="cash">💵 Cash</button></div></div>
   <label class="field">Date<input id="date" type="date"></label>
@@ -492,7 +493,8 @@ const ITYPE = Object.fromEntries(INV_TYPES.map(t => [t.id, t]));
 const $ = s => document.querySelector(s);
 const isInv = e => e.cat === 'invest';
 const isFlow = e => e.cat === 'inflow';
-const isExp = e => !isInv(e) && !isFlow(e);
+const isAtm = e => e.cat === 'atm';
+const isExp = e => !isInv(e) && !isFlow(e) && !isAtm(e);
 // older data shapes → current (used on load and on restore)
 function migrateEntry(e){
   if (!e || typeof e !== 'object') return e;
@@ -609,6 +611,7 @@ $('#backMonth').onclick = () => { view = 'month'; fromMonth = false; render(); }
 
 /* ---------- entry display ---------- */
 function look(e){
+  if (isAtm(e)) return { e:'🏧', color:'#64748b', title:'ATM withdrawal', sub:e.note };
   if (isFlow(e)){
     const t = flowBy(e.sub);
     return { e: t ? t.e : '💰', color:'#14a38b', title: isOtherFlow(e.sub) && e.note ? e.note : (e.sub || 'Inflow'), sub: isOtherFlow(e.sub) ? e.sub : e.note };
@@ -780,10 +783,14 @@ const round2 = n => Math.round(n*100)/100;
 const prevKey = k => { let [y,m] = k.split('-').map(Number); m--; if (m < 1){ m = 12; y--; } return y+'-'+pad(m); };
 const keyEnd = k => monthEnd(k+'-01');
 function flows(from, to){
-  const f = { inflow:0, spent:0, invested:0 };
+  const f = { inflow:0, spent:0, invested:0, atm:0, cashSpent:0, cashIn:0 };
   for (const e of db.entries){
     if (e.date < from || e.date > to) continue;
-    if (isFlow(e)) f.inflow += e.amt; else if (isInv(e)) f.invested += e.amt; else if (isExp(e)) f.spent += e.amt;
+    const cash = e.pay === 'cash';
+    if (isFlow(e)) cash ? f.cashIn += e.amt : f.inflow += e.amt;
+    else if (isInv(e)) f.invested += e.amt;
+    else if (isAtm(e)) f.atm += e.amt;
+    else if (isExp(e)) cash ? f.cashSpent += e.amt : f.spent += e.amt;
   }
   return f;
 }
@@ -797,7 +804,7 @@ function monthCalc(key){
     if (first && prevKey(k) >= first){ const p = calc(prevKey(k)); if (p.closing !== null) expOpening = p.closing; }
     const actOpening = isNum(b.opening) ? b.opening : null;
     const opening = actOpening !== null ? actOpening : expOpening, src = actOpening !== null ? 'set' : expOpening !== null ? 'carried' : null;
-    const expected = opening === null ? null : round2(opening + f.inflow - f.spent - f.invested);
+    const expected = opening === null ? null : round2(opening + f.inflow - f.spent - f.invested - f.atm);
     const actual = isNum(b.actual) ? b.actual : null;
     return memo[k] = Object.assign(f, { opening, expOpening, actOpening, src, expected, actual, closing: actual !== null ? actual : expected });
   };
@@ -808,7 +815,7 @@ function openingAt(date){
   if (c.opening === null) return null;
   if (date === k+'-01') return c.opening;
   const f = flows(k+'-01', addDays(date,-1));
-  return round2(c.opening + f.inflow - f.spent - f.invested);
+  return round2(c.opening + f.inflow - f.spent - f.invested - f.atm);
 }
 function balStatus(exp, act, which, noted){
   if (exp === null || act === null) return '';
@@ -829,12 +836,18 @@ function renderBal(){
   h += `<label class="bl"><span>${c.expOpening !== null ? 'Actual opening' : 'Opening balance'}</span><input data-bal="opening" inputmode="decimal" placeholder="${c.expOpening !== null ? 'Enter' : 'Set'}" value="${isNum(b.opening) ? b.opening : ''}"></label>`;
   h += balStatus(c.expOpening, c.actOpening, 'open', b.notedOpen);
   h += line('Inflow', c.inflow, '+ ') + line('Spent', c.spent, '− ') + line('Invested', c.invested, '− ');
+  if (c.atm) h += line('ATM withdrawals', c.atm, '− ');
   h += `<div class="bl tot"><span>Expected closing</span><span>${c.expected === null ? '—' : money(c.expected)}</span></div>`;
   h += `<label class="bl"><span>Actual closing</span><input data-bal="actual" inputmode="decimal" placeholder="Enter" value="${isNum(b.actual) ? b.actual : ''}"></label>`;
-  h += balStatus(c.expected, c.actual, 'close', b.notedClose) + '</section>';
+  h += balStatus(c.expected, c.actual, 'close', b.notedClose);
+  const cashBits = [c.cashSpent && '💵 Cash spent ' + money(c.cashSpent), c.cashIn && 'cash received ' + money(c.cashIn)].filter(Boolean);
+  if (cashBits.length) h += `<div class="bnote">${cashBits.join(' · ')} · not counted</div>`;
+  h += '</section>';
   const list = db.entries.filter(e => isFlow(e) && e.date.startsWith(k)).sort(sortDesc);
+  const atms = db.entries.filter(e => isAtm(e) && e.date.startsWith(k)).sort(sortDesc);
   const split = paySplit(list);
   h += `<h2 class="sec-h">Inflow${split ? ' · <span class="sec-sub">' + split + '</span>' : ''}</h2>` + (list.length ? rowsHTML(list) : '<div class="empty">No inflow this month.</div>');
+  if (atms.length) h += `<h2 class="sec-h">ATM withdrawals · <span class="sec-sub">${money(sum(atms))}</span></h2>` + rowsHTML(atms, true);
   $('#content').innerHTML = h;
 }
 $('#content').addEventListener('change', ev => {
@@ -876,7 +889,7 @@ $('#scrim').onclick = closeSheets;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 
 /* ---------- add / edit ---------- */
-let editing = null, mode = 'exp', miscOpen = false, selPay = 'upi';
+let editing = null, mode = 'exp', miscOpen = false, selPay = 'upi', selAtm = false;
 let selCat = null, selSub = null, selTrip = null, newTrip = false, selTsub = null;
 let selType = null, selPms = null, newPms = false, renPms = false, selFlow = null;
 const TAB_MODE = { exp:'exp', inv:'inv', bal:'flow' }, MODE_TAB = { exp:'exp', inv:'inv', flow:'bal' };
@@ -909,6 +922,12 @@ function drawExp(){
   $('#note').placeholder = c && c.kind === 'other' ? 'What was it?' : 'Note (optional)';
 }
 function drawFlow(){
+  document.querySelectorAll('[data-fk]').forEach(b => b.classList.toggle('on', (b.dataset.fk === 'atm') === selAtm));
+  $('#flowSeg').classList.toggle('hidden', !!editing);
+  $('#flowChips').classList.toggle('hidden', selAtm);
+  $('#payRow').classList.toggle('hidden', selAtm);
+  if (!editing) $('#sheetTitle').textContent = selAtm ? 'Add ATM withdrawal' : 'Add inflow';
+  if (selAtm){ $('#note').placeholder = 'Note (optional)'; return; }
   $('#flowChips').innerHTML = db.flows.filter(t => !t.hidden || t.n === selFlow).map(t => chip('data-flow', t.n, t.e + ' ' + esc(t.n), selFlow === t.n)).join('');
   $('#note').placeholder = isOtherFlow(selFlow) ? 'What was it?' : 'Note (optional)';
 }
@@ -916,6 +935,7 @@ $('#flowChips').addEventListener('click', ev => {
   const b = ev.target.closest('[data-flow]'); if (!b) return; selFlow = b.dataset.flow; drawFlow();
   if (isOtherFlow(selFlow)) $('#note').focus();
 });
+document.querySelectorAll('[data-fk]').forEach(b => b.onclick = () => { selAtm = b.dataset.fk === 'atm'; drawFlow(); });
 function drawInv(){
   $('#typeGrid').innerHTML = INV_TYPES.map(t => `<button class="cat ${selType===t.id?'sel':''}" data-type="${t.id}"><span class="e">${t.e}</span>${t.n}</button>`).join('');
   const named = selType === 'stocks' || selType === 'mf';
@@ -997,7 +1017,8 @@ function defaultDate(){
 }
 function openAdd(entry){
   editing = entry || null;
-  mode = entry ? (isInv(entry) ? 'inv' : isFlow(entry) ? 'flow' : 'exp') : TAB_MODE[tab];
+  mode = entry ? (isInv(entry) ? 'inv' : (isFlow(entry) || isAtm(entry)) ? 'flow' : 'exp') : TAB_MODE[tab];
+  selAtm = !!entry && isAtm(entry);
   const inv = mode === 'inv', flow = mode === 'flow';
   $('#sheetTitle').textContent = entry ? 'Edit entry' : (inv ? 'Add investment' : flow ? 'Add inflow' : 'Add expense');
   $('#expBox').classList.toggle('hidden', mode !== 'exp');
@@ -1047,6 +1068,8 @@ $('#save').onclick = () => {
       if (!selTsub) return toast('Pick what it was for');
       entry.trip = selTrip; entry.tsub = selTsub;
     }
+  } else if (mode === 'flow' && selAtm){
+    entry = { amt, cat:'atm', note:$('#note').value.trim(), date };
   } else if (mode === 'flow'){
     const note = $('#note').value.trim();
     if (!selFlow) return toast('Pick what kind of inflow');
@@ -1191,7 +1214,8 @@ function exportEntries(from, to, label){
   if (!list.length) return toast('Nothing logged in that period');
   const rows = [['Date','Type','Category','Subcategory','Detail','Amount (INR)','Paid by','Note']];
   for (const e of list){
-    if (isFlow(e)) rows.push([e.date,'Inflow', e.sub||'', '', '', e.amt, e.pay === 'cash' ? 'Cash' : 'UPI', e.note||'']);
+    if (isAtm(e)) rows.push([e.date,'ATM withdrawal', '', '', '', e.amt, '', e.note||'']);
+    else if (isFlow(e)) rows.push([e.date,'Inflow', e.sub||'', '', '', e.amt, e.pay === 'cash' ? 'Cash' : 'UPI', e.note||'']);
     else if (isInv(e)){ const t = ITYPE[e.itype]; rows.push([e.date,'Investment', t ? t.n : 'Other', '', e.itype === 'pms' ? (pmsById(e.pms)||{}).name : (e.iname||''), e.amt, '', '']); }
     else { const c = catOf(e), tr = tripById(e.trip); rows.push([e.date,'Expense', c.name, e.sub||'', tr ? `${tr.name} · ${e.tsub||''}` : '', e.amt, e.pay === 'cash' ? 'Cash' : 'UPI', e.note||'']); }
   }
@@ -1201,18 +1225,20 @@ function exportEntries(from, to, label){
 }
 function exportBalanceSheet(from, to, label, monthKey){
   const op = monthKey ? monthCalc(monthKey).opening : openingAt(from);
-  const f = flows(from, to), sp = round2(f.spent), inv = round2(f.invested), inf = round2(f.inflow);
-  const close = op === null ? null : round2(op + inf - sp - inv);
+  const f = flows(from, to), sp = round2(f.spent), inv = round2(f.invested), inf = round2(f.inflow), atm = round2(f.atm);
+  const close = op === null ? null : round2(op + inf - sp - inv - atm);
   const rows = [
     ['Spends · Balance sheet'],
     ['Period', `${fmtLong(from)} to ${fmtLong(to)}`],
     [],
     ['Debit (money in)','Amount (INR)','Credit (money out)','Amount (INR)'],
-    ['Opening balance', op === null ? 'Not set' : op, 'Spent', sp],
-    ['Inflow', inf, 'Invested', inv],
+    ['Opening balance', op === null ? 'Not set' : op, 'Spent (UPI/bank)', sp],
+    ['Inflow (UPI/bank)', inf, 'Invested', inv],
+    ['', '', 'ATM withdrawals', atm],
     ['', '', 'Expected closing balance', close === null ? 'Needs opening balance' : close],
   ];
-  if (op !== null) rows.push(['Total', round2(op + inf), 'Total', round2(sp + inv + close)]);
+  if (op !== null) rows.push(['Total', round2(op + inf), 'Total', round2(sp + inv + atm + close)]);
+  if (f.cashSpent || f.cashIn) rows.push([], ['Not counted above (cash)'], ['Cash spent', round2(f.cashSpent)], ['Cash received', round2(f.cashIn)]);
   if (monthKey){
     const c = monthCalc(monthKey);
     rows.push([]);
@@ -1408,6 +1434,7 @@ function entryText(e){
   if (isExp(e)) parts.push(catOf(e).name, 'expense');
   if (isInv(e)) parts.push((ITYPE[e.itype]||{}).n, (pmsById(e.pms)||{}).name, 'investment');
   if (isFlow(e)) parts.push('inflow income');
+  if (isAtm(e)) parts.push('atm withdrawal cash');
   if (tr) parts.push(tr.name, 'trip');
   if (e.rec) parts.push('recurring');
   if (!isInv(e)) parts.push(e.pay === 'cash' ? 'cash' : 'upi');
@@ -1427,7 +1454,7 @@ function runSearch(){
   list.sort(sortDesc);
   if (!q) list = list.slice(0, 30);
   const tot = { exp:0, inv:0, flow:0 };
-  for (const e of list) tot[isFlow(e) ? 'flow' : isInv(e) ? 'inv' : 'exp'] += e.amt;
+  for (const e of list) if (!isAtm(e)) tot[isFlow(e) ? 'flow' : isInv(e) ? 'inv' : 'exp'] += e.amt;
   const parts = [tot.exp && 'Spent ' + money(tot.exp), tot.inv && 'Invested ' + money(tot.inv), tot.flow && 'Inflow ' + money(tot.flow)].filter(Boolean);
   $('#qsum').textContent = !q ? 'Recent entries' : list.length ? `${list.length} result${list.length > 1 ? 's' : ''}${parts.length ? ' · ' + parts.join(' · ') : ''}` : '';
   if (q && !list.length){ $('#qres').innerHTML = '<div class="empty">No matches.</div>'; return; }
